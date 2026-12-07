@@ -25,14 +25,13 @@
 %%%%\shipout
 % In [dvi]luatex, pre_shipout_filter callback was not defined in the format.
 % This callback is used in luaotfload.dvi, so we define it here.
+\ifnum\directlua{tex.print((luatexbase.callbacktypes.pre_shipout_filter) and 1 or 0)}<1\relax
 \newluafunction\ltj@@lua@shipout@inner
 \directlua{
   luatexbase.create_callback('pre_shipout_filter', 'list')
-  luatexbase.add_to_callback('pre_shipout_filter',luatexja.direction.shipout_lthook, 'ltj.direction', 1)
   local call = luatexbase.call_callback
   local t = lua.get_functions_table()
   local getbox, setbox = tex.getbox, tex.setbox
-  local shipout_lthook = luatexja.direction.shipout_lthook
   t[\the\ltj@@lua@shipout@inner]=function ()
     local head = getbox(\the\ltj@afbox)
     local result = call('pre_shipout_filter', head)
@@ -43,7 +42,11 @@
 \def\ltj@shipout@{\ltj@@lua@shipout\primitive\shipout\box\ltj@afbox}%
 \protected\def\ltj@shipout{\ltj@afterbox\ltj@shipout@}
 \ifprimitive\shipout\let\shipout\ltj@shipout\fi
-\directlua{luatexja.direction.shipout_lthook = nil}
+\fi
+\directlua{%
+  luatexbase.add_to_callback('pre_shipout_filter',
+    luatexja.direction.shipout_lthook, 'ltj.direction', 1)
+}
 
 \ifdefined\ltj@stdmcfont\else\def\ltj@stdmcfont{file:HaranoAjiMincho-Regular.otf}\fi
 \ifdefined\ltj@stdgtfont\else\def\ltj@stdgtfont{file:HaranoAjiGothic-Medium.otf}\fi

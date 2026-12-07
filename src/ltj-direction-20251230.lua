@@ -949,13 +949,16 @@ end
 
 -- PACKED の hbox から文字を取り出す
 -- luatexja.jfmglue.check_box などで使用
--- TODO for dvi
 do
+   local sid_latelua = node.subtype 'late_lua'
    local function glyph_from_packed(h)
       local b = getlist(h)
-      print(node.direct.tonode(b))
-      return (getid(b)==id_kern or (getid(b)==id_whatsit and getsubtype(b)==sid_save) )
-         and node_next(node_next(node_next(b))) or b
+      if (tex.outputmode==0) and (getid(b)==id_whatsit and getsubtype(b)==sid_latelua) then
+         return node_next(node_next(node_next(node_next(node_next(b)))))
+      else 
+         return (getid(b)==id_kern or (getid(b)==id_whatsit and getsubtype(b)==sid_save) )
+            and node_next(node_next(node_next(b))) or b
+      end
    end
    luatexja.direction.glyph_from_packed = glyph_from_packed
 end
