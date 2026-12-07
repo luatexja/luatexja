@@ -46,15 +46,16 @@
   }
   \expandafter\ltj@@temp\LuaTeXjaversion\@nil
   \DeclareOption{disablejfam}{\ltj@disablejfamtrue}
-  \DeclareOption{dvipdfmx}{%
-    \directlua{luatexja = {}; luatexja.driver = 'dvipdfmx'}}
+  \DeclareOption{dvipdfmx}{\PassOptionsToPackage{dvipdfmx}{lltgetpos}}
+  \DeclareOption{xdvipsk}{\PassOptionsToPackage{xdvipsk}{lltgetpos}}
   \DeclareOption*{}
   \ProcessOptions\relax
 \fi                             %</LaTeX>
 
 %% Load all sub-packages.
 \ifltj@in@latex                 %<*LaTeX>
-  \RequirePackage{luatexja-core,luatexja-compat}
+  \RequirePackage{luatexja-core}
+  \RequirePackage{luatexja-compat}
 \else                           %<*!LaTeX>
   \input luatexja-core.sty %
   \input luatexja-compat.sty %

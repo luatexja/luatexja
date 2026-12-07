@@ -61,53 +61,42 @@ do
 end
 
 -- whatsit node (pdf_save, pdf_setmatrix, pdf_restore)
-luatexja.make_whatsit = {}
 do
-    local mwt = luatexja.make_whatsit
-    local dnode_new, setfield = node.direct.new, node.direct.setfield
-    local id_whatsit = node.id 'whatsit'
+    local dnode_new, to_direct = node.direct.new, node.direct.todirect
+    local id_whatsit, setfield = node.id 'whatsit', node.direct.setfield
     local sid_save, sid_restore, sid_matrix 
       = node.subtype 'pdf_save', node.subtype 'pdf_restore', node.subtype 'pdf_setmatrix' 
-    local sid_special = node.subtype 'special'
-    function mwt.mk_save_node()
-        local t
-        if tex.outputmode>0 then t = dnode_new(id_whatsit, sid_save)
+    function luatexja.mk_save_node()
+        if tex.outputmode>0 then return dnode_new(id_whatsit, sid_save), nil
         else
-            t = dnode_new(id_whatsit, sid_special)
-            if luatexja.driver=='dvipdfmx' then
-                setfield(t, 'data', 'pdf:code q')
-            else
-                setfield(t, 'data', 'ps: gsave')        
-            end
+           local n1, n2 = lltgetpos.node_save()
+           return (n1 and to_direct(n1)), (n2 and to_direct(n2))
         end
-        return t
     end
-    function mwt.mk_restore_node(b)
-        local t
-        if tex.outputmode>0 then t = dnode_new(id_whatsit, sid_restore)
+    function luatexja.mk_restore_node()
+        if tex.outputmode>0 then return dnode_new(id_whatsit, sid_restore), nil
         else
-            t = dnode_new(id_whatsit, sid_special)
-            if luatexja.driver=='dvipdfmx' then
-                setfield(t, 'data', 'pdf:code Q')
-            else
-                setfield(t, 'data', 'ps: grestore')        
-            end
+           local n1, n2 = lltgetpos.node_restore()
+           return (n1 and to_direct(n1)), (n2 and to_direct(n2))
         end
-        return t
     end
-    function mwt.mk_matrix_node(m, b)
-        local t
+    function luatexja.mk_matrix_node(m)
         if tex.outputmode>0 then 
-            t = dnode_new(id_whatsit, sid_matrix); setfield(t, 'data', m)
-        else print('matrix', m)
-            t = dnode_new(id_whatsit, sid_special)
-            if luatexja.driver=='dvipdfmx' then
-                setfield(t, 'data', 'pdf:code ' .. m .. ' 0 0 cm')
-            else
-                setfield(t, 'data', '')        
-            end
+           local t = dnode_new(id_whatsit, sid_matrix); setfield(t, 'data', m)
+           return t 
+        else
+           local n1, n2 = lltgetpos.node_setmatrix(m)
+           return (n1 and to_direct(n1)), (n2 and to_direct(n2))
         end
-        return t
+    end
+    local insert_after, tpack = node.direct.insert_after, table.pack
+    function luatexja.insert_seq_after(head, current, ...)
+       local c, t = current, tpack(...)
+       for i=1,t.n do
+          local n = t[i]
+          if n then insert_after(head, c, n); c = n end
+       end
+       return n
     end
 end
 

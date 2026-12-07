@@ -17,6 +17,7 @@ local get_attr = dnode.get_attribute
 local set_attr = dnode.set_attribute
 local insert_before = dnode.insert_before
 local insert_after = dnode.insert_after
+local insert_seq_after = luatexja.insert_seq_after
 local getid = dnode.getid
 local getsubtype = dnode.getsubtype
 local getlist = dnode.getlist
@@ -383,12 +384,9 @@ do
       local nn = node_new(id_kern)
       setkern(nn, arg(w, h, d, dw, dh, dd)); return nn
    end
-   local function gen_whatsit(arg)
-      return node_new(id_whatsit, arg)
-   end
-   local gen_save = luatexja.make_whatsit.mk_save_node
-   local gen_restore = luatexja.make_whatsit.mk_restore_node
-   local gen_rotate = luatexja.make_whatsit.mk_matrix_node
+   local mk_save_node = luatexja.mk_save_node
+   local mk_restore_node = luatexja.mk_restore_node
+   local mk_matrix_node = luatexja.mk_matrix_node
    local function gen_box(arg, b, w,h,d,dw,dh,dd)
       local nn = b; setnext(b, nil)
       setshift(nn, arg(w, h, d, dw, dh, dd)); return nn
@@ -400,20 +398,20 @@ do
             height = get_w_half,
             depth  = get_w_half_rem,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '0 1 -1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 1 -1 0' },
                { gen_kern, function(w,h,d,nw,nh,nd) return -nd end },
                { gen_box , get_h},
                { gen_kern, function(w,h,d,nw,nh,nd) return nd-w end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
-               { gen_save },
-               { gen_rotate, '0 1 -1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 1 -1 0' },
                { gen_kern , zero },
                { gen_box , function(w,h,d,nw,nh,nd) return -nh-nd end },
                { gen_kern, get_h_d_neg},
-               { gen_restore },
+               { mk_restore_node },
             },
          },
          [dir_dtou] = { -- dtou 中で組む
@@ -421,19 +419,19 @@ do
             height = get_w,
             depth  = zero,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '0 -1 1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 -1 1 0' },
                { gen_kern, function(w,h,d,nw,nh,nd) return -nh end },
                { gen_box, get_d_neg },
                { gen_kern, function(w,h,d,nw,nh,nd) return nh-w end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
-               { gen_save },
-               { gen_rotate, '0 -1 1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 -1 1 0' },
                { gen_kern, get_h_d_neg },
                { gen_box, zero },
-               { gen_restore },
+               { mk_restore_node },
             },
          },
       },
@@ -443,19 +441,19 @@ do
             height = get_w,
             depth  = zero,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '0 -1 1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 -1 1 0' },
                { gen_kern, function (w,h,d,nw,nh,nd) return -nh end },
                { gen_box , get_d_neg },
                { gen_kern, function (w,h,d,nw,nh,nd) return nh-w end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
-               { gen_save },
-               { gen_rotate, '0 -1 1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 -1 1 0' },
                { gen_kern, get_h_d_neg },
                { gen_box, zero },
-               { gen_restore },
+               { mk_restore_node },
             },
          },
          [dir_dtou] = { -- dtou 中で組む
@@ -463,18 +461,18 @@ do
             height = get_d,
             depth  = get_h,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '-1 0 0 -1' },
+               { mk_save_node },
+               { mk_matrix_node, '-1 0 0 -1' },
                { gen_kern, get_w_neg },
                { gen_box,  function (w,h,d,nw,nh,nd) return h-nd end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
-               { gen_save },
-               { gen_rotate, '-1 0 0 -1' },
+               { mk_save_node },
+               { mk_matrix_node, '-1 0 0 -1' },
                { gen_kern, get_h_d_neg },
                { gen_box, get_w_neg },
-               { gen_restore },
+               { mk_restore_node },
             },
          },
       },
@@ -484,20 +482,20 @@ do
             height = get_w,
             depth  = zero,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '0 1 -1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 1 -1 0' },
                { gen_kern, function (w,h,d,nw,nh,nd) return -nd end },
                { gen_box, get_h },
                { gen_kern, function (w,h,d,nw,nh,nd) return nd-w end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
                { gen_kern, zero },
-               { gen_save },
-               { gen_rotate, '0 1 -1 0' },
+               { mk_save_node },
+               { mk_matrix_node, '0 1 -1 0' },
                { gen_box, function (w,h,d,nw,nh,nd) return -nd-nh end },
                { gen_kern, get_h_d_neg },
-               { gen_restore },
+               { mk_restore_node },
             },
          },
          [dir_tate] = { -- tate 中で組む
@@ -505,19 +503,19 @@ do
             height = get_d,
             depth  = get_h,
             [id_hlist] = {
-               { gen_save },
-               { gen_rotate, '-1 0 0 -1' },
+               { mk_save_node },
+               { mk_matrix_node, '-1 0 0 -1' },
                { gen_kern, get_w_neg },
                { gen_box, function (w,h,d,nw,nh,nd) return h-nd end },
-               { gen_restore },
+               { mk_restore_node },
             },
             [id_vlist] = {
-               { gen_save },
-               { gen_rotate, ' -1 0 0 -1' },
+               { mk_save_node },
+               { mk_matrix_node, ' -1 0 0 -1' },
                { gen_kern, function (w,h,d,nw,nh,nd) return -nh-nd end },
                { gen_box, get_w_neg },
                { gen_kern, function (w,h,d,nw,nh,nd) return nh+nd-h-d end },
-               { gen_restore },
+               { mk_restore_node },
             },
          },
       },
@@ -1109,13 +1107,13 @@ do
       local t = dir_node_aux[get_box_dir(b, dir_yoko)%dir_math_mod][new_dir]
       t = t and t[getid(b)]; if not t then return end
       for _,v in ipairs(t) do
-         local nn = v[1](v[2], b, w, h, d, dw, dh, dd)
+         local nn, nn2 = v[1](v[2], b, w, h, d, dw, dh, dd)
          if db_head then
-            insert_after(db_head, db_tail, nn)
-            db_tail = nn
+            insert_seq_after(db_head, db_tail, nn, nn2)
+            db_tail = nn2 and nn2 or nn
          else
-            setlist(db, nn)
-            db_head, db_tail = nn, nn
+            setlist(db, nn); if nn2 then insert_after(nn, nn, nn2) end
+            db_head, db_tail = nn, (nn2 and nn2 or nn)
          end
       end
    end
@@ -1138,9 +1136,9 @@ do
    local FROM_JFM         = luatexja.icflag_table.FROM_JFM
    local KANJI_SKIP       = luatexja.icflag_table.KANJI_SKIP
    local KANJI_SKIP_JFM   = luatexja.icflag_table.KANJI_SKIP_JFM
-   local mk_save_node = luatexja.make_whatsit.mk_save_node
-   local mk_restore_node = luatexja.make_whatsit.mk_restore_node
-   local mk_matrix_node = luatexja.make_whatsit.mk_matrix_node
+   local mk_save_node = luatexja.mk_save_node
+   local mk_restore_node = luatexja.mk_restore_node
+   local mk_matrix_node = luatexja.mk_matrix_node
    local function negate(n)
      if getid(n)==id_glue then
         setwidth(n, -getwidth(n))
@@ -1196,22 +1194,19 @@ do
          jl, jn = insert_after(jl, jn, n); negate(n); n = nn
        end
      end
-     local ws = mk_save_node()
-     local wm = mk_matrix_node('0 1 -1 0')
-     local wr = mk_restore_node()
+     local ws, ws2 = mk_save_node()
+     local wm, wm2 = mk_matrix_node('0 1 -1 0')
+     local wr, wr2 = mk_restore_node()
      setlist(jb_inner, jl); setnext(jn, nil); setshift(joined_box, y_shift)
      if y_shift==0 then
-       insert_after(orig_head, joined_box, ws);
-       insert_after(orig_head, ws, wm);
-       insert_after(orig_head, wm, jb_inner);
-       insert_after(orig_head, jb_inner, wr);
        local k2 = node_new(id_kern); setkern(k2, jw);
-       insert_after(orig_head, wr, k2);
+       insert_seq_after(orig_head, joined_box, ws, ws2, wm, wm2, 
+          jb_inner, wr, wr2, k2)
        node_remove(orig_head, joined_box); node_free(joined_box)
        return k2
      else
        setdir(joined_box, 'TLT'); setfield(joined_box, 'width', jw);
-       setlist(joined_box, ws); setnext(ws, wm); setnext(wm, jb_inner); setnext(jb_inner, wr);
+       setlist(joined_box, ws); insert_seq_after(ws, ws, ws2, wm, wm2, jb_inner, wr, wr2)
        return joined_box
      end
    end

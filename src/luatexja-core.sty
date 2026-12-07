@@ -91,12 +91,18 @@
   \RequirePackage{xkeyval}    [2012/10/14] % v2.6b
   \RequirePackage{etoolbox}
   \IfFileExists{everyhook.sty}{\RequirePackage{everyhook}\ltj@everyhook@availtrue}{}
+  \ifnum\outputmode=0\relax
+    \RequirePackage{lltgetpos}
+  \fi
 \else                           %<*!LaTeX>
   \input luatexbase.sty
   \input luaotfload.sty
   \input ltxcmds.sty
   \input pdftexcmds.sty
   \input xkeyval
+  \ifnum\outputmode=0\relax
+    \input lltgetpos.sty
+  \fi
 \fi                             %</LaTeX>
 \endlinechar=-1 %
 

@@ -52,9 +52,6 @@ local id_vlist  = node.id 'vlist'
 local id_rule   = node.id 'rule'
 local id_math   = node.id 'math'
 local id_whatsit= node.id 'whatsit'
-local sid_save   = node.subtype 'pdf_save'
-local sid_restore = node.subtype 'pdf_restore'
-local sid_matrix  = node.subtype 'pdf_setmatrix'
 local dir_tate = luatexja.dir_table.dir_tate
 
 local attr_yablshift = luatexbase.attributes['ltj@yablshift']
@@ -205,6 +202,10 @@ local function get_valt(pf, fn, pc)
    end
    return k
 end
+local insert_seq_after = luatexja.insert_seq_after
+local mk_save_node = luatexja.mk_save_node
+local mk_restore_node = luatexja.mk_restore_node
+local mk_matrix_node = luatexja.mk_matrix_node
 local capsule_glyph_tate = function (p, met, char_data, head, dir)
    if not char_data then return node_next(p), head end
    local fwidth, pwidth, ascender = char_data.width
@@ -255,18 +256,14 @@ local capsule_glyph_tate = function (p, met, char_data, head, dir)
    setdir(box, dir)
    setoffsets(p, -fshift.down,
               yo -(ascender + char_data.align*(fwidth-pwidth) - fshift.left) )
-   local ws = node_new(id_whatsit, sid_save)
-   local wm = node_new(id_whatsit, sid_matrix)
-   setfield(wm, 'data', '0 1 -1 0')
+   local ws, ws2 = mk_save_node()
+   local wm, wm2 = mk_matrix_node('0 1 -1 0')
+   local wr, wr2 = mk_restore_node()
    local pwnh = -round(0.5*getwidth(p))
    local k2 = node_new(id_kern, 1); setkern(k2, pwnh)
    local k3 = node_new(id_kern, 1); setkern(k3, -getwidth(p)-pwnh)
-   local wr = node_new(id_whatsit, sid_restore)
    setlist(box, ws)
-   setnext(ws, wm);  setnext(wm, k2);
-   setnext(k2, p);   setnext(p,  k3);
-   setnext(k3, wr);
-
+   insert_seq_after(ws, ws, ws2, wm, wm2, k2, p, k3, wr, wr2)
    set_attr(box, attr_icflag, PACKED)
    head = q and node_insert_before(head, q, box)
       or node_insert_after(head, node_tail(head), box)

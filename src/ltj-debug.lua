@@ -87,6 +87,7 @@ ltjdbg.pformat = pformat
 
 -------------------- 所要時間合計
 do
+   luatexbase.create_callback('luatexja.debug.end_message', 'simple', false)
    local max = math.max
    local gettime = os.socketgettime or (socket and socket.gettime)
    local time_stat = {}
@@ -115,6 +116,7 @@ do
       for _,v in ipairs(temp) do
 	 print ((v[1] .. '                '):sub(1,16), 1000000*v[4], v[2], 1000*v[3])
       end
+      luatexbase.call_callback('luatexja.debug.end_message')
    end
    if luatexja.base then
       luatexja.base.start_time_measure = start_time_measure
