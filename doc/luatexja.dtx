@@ -7901,6 +7901,34 @@ JFMの\texttt{chars}テーブルのエントリとして \verb+'AJ1-xxx'+ の形
 
 \subsection{\Pkg{luatexja-adjust}}
 \label{ssec:adj}
+
+%<*en>
+(see Japanese version of this manual)
+%</en>
+%<*ja>
+この追加パッケージは以下の機能を提供する．詳細な仕様については\ref{sec-adjspec}章を参照してほしい．
+\begin{description}
+ \item[行末文字の位置調整]
+  \pTeX では，（是非はともかく）「行末の読点はぶら下げか二分取りか全角取りのいずれかに」のように
+  行末文字と実際の行末の位置関係を2通り以上にすることは面倒であった．
+  和文フォントメトリックだけでは「常に行末の読点はぶら下げ」といったことしかできず，
+  前の文に書いたことを実現するには
+  \begin{lstlisting}
+\def\。{%
+  \penalty10000 % 禁則ペナルティ
+  \hbox to0pt{。\hss}\penalty0 % ぶら下げの場合
+  \kern.5\zw\penalty0 % 二分取りの場合
+  \kern.5\zw\penalty0 % 全角取りの場合
+}
+\end{lstlisting}
+  のような命令を定義し，文中の全ての句点を \lstinline+\。+ で書くことが必要だった．
+
+  \Pkg{luatexja-adjust}パッケージは，上で述べた行末文字と実際の行末との位置関係を
+  2通り以上から自動的に選択する機能を提供する．
+  \pdfTeX と同じように，「\TeX による行分割の後で行末文字の位置を補正する」方法と
+  「行分割の過程で行末文字の位置を考慮に入れる」方法を選べるようにした
+  （\Pkg{luatexja-adjust}パッケージの既定では前者）．
+
 \begin{figure}[t]
 \def\sq{%
   \hbox to 1\zw{\hss\fboxsep=-.5\fboxrule\fbox{%
@@ -7940,34 +7968,6 @@ for making the difference obvious.}
 %<en>\caption{Line adjustment}\label{fig:adj}
 \end{figure}
 
-
-%<*en>
-(see Japanese version of this manual)
-%</en>
-%<*ja>
-この追加パッケージは以下の機能を提供する．詳細な仕様については\ref{sec-adjspec}章を参照してほしい．
-\begin{description}
- \item[行末文字の位置調整]
-  \pTeX では，（是非はともかく）「行末の読点はぶら下げか二分取りか全角取りのいずれかに」のように
-  行末文字と実際の行末の位置関係を2通り以上にすることは面倒であった．
-  和文フォントメトリックだけでは「常に行末の読点はぶら下げ」といったことしかできず，
-  前の文に書いたことを実現するには
-  \begin{lstlisting}
-\def\。{%
-  \penalty10000 % 禁則ペナルティ
-  \hbox to0pt{。\hss}\penalty0 % ぶら下げの場合
-  \kern.5\zw\penalty0 % 二分取りの場合
-  \kern.5\zw\penalty0 % 全角取りの場合
-}
-\end{lstlisting}
-  のような命令を定義し，文中の全ての句点を \lstinline+\。+ で書くことが必要だった．
-
-  \Pkg{luatexja-adjust}パッケージは，上で述べた行末文字と実際の行末との位置関係を
-  2通り以上から自動的に選択する機能を提供する．
-  \pdfTeX と同じように，「\TeX による行分割の後で行末文字の位置を補正する」方法と
-  「行分割の過程で行末文字の位置を考慮に入れる」方法を選べるようにした
-  （\Pkg{luatexja-adjust}パッケージの既定では前者）．
-  
  \item[優先順位付きの行長調整]
   \pTeX では，行長調整において優先度の概念が存在しなかったため，図
   \ref{fig:adj}上段における半角分の半端は，\autoref{fig:adj}中段のように，鍵
