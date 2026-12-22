@@ -123,13 +123,13 @@ function get_total_stretched(p)
          local b = at2pr_st[get_attr_icflag(q)];
          total_st[b] = total_st[b]+getfield(q, 'stretch')
       end
-      total_st[a*65536] = total_st[a]+getfield(q, 'stretch')
+      total_st[a*65536] = total_st[a*65536]+getfield(q, 'stretch')
       local a = getfield(q, 'shrink_order')
       if a==0 then
          local b = at2pr_sh[get_attr_icflag(q)];
          total_sh[b] = total_sh[b]+getfield(q, 'shrink')
       end
-      total_sh[a*65536] = total_sh[a]+getfield(q, 'shrink')
+      total_sh[a*65536] = total_sh[a*65536]+getfield(q, 'shrink')
    end
    for i=4,1,-1 do if total_st[i*65536]~=0 then total_st.order=i; break end; end
    if not total_st.order then
@@ -341,7 +341,7 @@ function aw_step2(p, total, added_flag)
    local pnum = priority_num[id]
    if total==0 or res.order > 0 then
       -- もともと伸縮の必要なしか，残りの伸縮量は無限大
-      if added_flag then return repack(p) end
+      return (added_flag  and repack(p))
    end
    total = abs(total)
    for i = 1, pnum do
