@@ -65,9 +65,9 @@ do
 local attr_icflag = luatexbase.attributes['ltj@icflag']
 local set_attr = node.direct.set_attribute
 local traverse_id = node.direct.traverse_id
-local function adjust_glue(nh)
+ltjb.register_pre_append_to_vlist(
+   function(nh)
    local h = to_direct(nh)
-   local bw = texget('baselineskip',false)
    for x in traverse_id(id_hlist, h) do
       local xh = getlist(x)
       if xh then
@@ -77,6 +77,12 @@ local function adjust_glue(nh)
          end
       end
    end
+   return true
+end,
+'ltj.clear_icflag_at_rightskip', 1)
+local function adjust_glue(nh)
+   local h = to_direct(nh)
+   local bw = texget('baselineskip',false)
    for x in traverse_id(id_glue, h) do
      local xs = getsubtype(x)
      if (xs==1) or (xs==2) then

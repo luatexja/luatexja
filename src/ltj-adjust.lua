@@ -411,6 +411,16 @@ do
    end
 end
 
+do
+   local ltb_dcr = luatexbase.declare_callback_rule
+   if ltb_dcr then
+      ltb_dcr(
+         (luatexbase.callbacktypes.pre_append_to_vlist_filter)
+            and 'pre_append_to_vlist_filter' or 'post_linebreak_filter',
+         'ltj.clear_icflag_at_rightskip', 'before', 'ltj.adjust.adjust_width'
+      )
+   end
+end
 local adjust_width
 do
    local myaw_step1, myaw_step2, myaw_step1_last
@@ -434,10 +444,10 @@ do
    local is_reg = false
    local function enable_cb(status_le, status_pr, status_lp, status_ls)
       if (status_le>0 or status_pr>0) and (not is_reg) then
-         ltjb.register_pre_append_to_vlist(adjust_width, 'Adjust width', 1)
+         ltjb.register_pre_append_to_vlist(adjust_width, 'ltj.adjust.adjust_width', 2)
          is_reg = true
       elseif is_reg and (status_le==0 and status_pr==0) then
-         ltjb.remove_from_pre_append_to_vlist 'Adjust width'
+         ltjb.remove_from_pre_append_to_vlist 'ltj.adjust.adjust_width'
          is_reg = false
       end
       if status_le==2 then
