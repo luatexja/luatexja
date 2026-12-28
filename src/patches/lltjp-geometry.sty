@@ -87,7 +87,8 @@
 }
 }
 \ExplSyntaxOff
-\ltj@ExecuteAfterPackage{geometry}{%
+\newtoks\ltj@@geometry@patch
+\ltj@@geometry@patch{%
 \let\PackageWarningNoLine=\orig@PackageWarningNoLine
 \if@ltj@@geometry@tate
   \let\PackageWarningNoLine=\orig@PackageWarningNoLine
@@ -544,4 +545,5 @@
 
 %%% 終了
 \fi}
+\ltj@ExecuteAfterPackage{geometry}{\the\ltj@@geometry@patch}
 \endinput
