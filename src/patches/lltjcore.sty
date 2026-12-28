@@ -3,7 +3,7 @@
 %
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lltjcore}[2026-11-16 Patch to LaTeX2e Kernel for LuaTeX-ja]
+\ProvidesPackage{lltjcore}[2026-12-28 Patch to LaTeX2e Kernel for LuaTeX-ja]
 \RequirePackage{etoolbox}
 
 \def\ltj@ptcerr#1{\typeout{lltj-core: patch FAILED (\detokenize{#1})}}
@@ -219,9 +219,14 @@
 \AddToHook{build/page/reset}[lltjcore/tombow]{%
   \@tombowreset@@paper
 }
-\AddToHook{shipout/background}[lltjcore/tombow]{%
-  \put(72.27,-72.27){\lineskip\z@skip\lineskiplimit\z@\@outputtombow}%
-}
+\def\ltj@tombow@addhook{%
+  \iftombow
+    \AddToHook{shipout/background}[lltjcore/tombow]{%
+      \put(72.27,-72.27){\lineskip\z@skip\lineskiplimit\z@\@outputtombow}%
+    }%
+    \global\let\ltj@tombow@addhook\relax
+  \fi}
+\AddToHook{shipout/before}[lltjcore/tombow]{\ltj@tombow@addhook}
 
 %%%%%% direction of floats
 \pretocmd\@floatboxreset{\pltx@save@float@dir}{}{\ltj@ptcerr{\@floatboxreset}}

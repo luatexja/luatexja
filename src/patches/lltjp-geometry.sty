@@ -3,7 +3,7 @@
 %
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lltjp-geometry}[2026-10-16 Patch to geometry for LuaTeX-ja with vertical writing mode]
+\ProvidesPackage{lltjp-geometry}[2026-12-28 Patch to geometry for LuaTeX-ja with vertical writing mode]
 \RequirePackage{expl3}
 \ifdefined\if@ltj@@geometry@tate\expandafter\endinput\fi
 \newif\if@ltj@@geometry@tate
@@ -87,7 +87,8 @@
 }
 }
 \ExplSyntaxOff
-\ltj@ExecuteAfterPackage{geometry}{%
+\newtoks\ltj@@geometry@patch
+\ltj@@geometry@patch{%
 \let\PackageWarningNoLine=\orig@PackageWarningNoLine
 \if@ltj@@geometry@tate
   \let\PackageWarningNoLine=\orig@PackageWarningNoLine
@@ -544,4 +545,5 @@
 
 %%% 終了
 \fi}
+\ltj@ExecuteAfterPackage{geometry}{\the\ltj@@geometry@patch}
 \endinput
