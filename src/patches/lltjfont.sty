@@ -65,6 +65,7 @@
   t[\the\ltj@@get@direction@inner] = function() texwrite(get_direction()) end
 }
 \luadef\ltj@@get@direction\ltj@@get@direction@inner
+\newif\ifltj@@sf@active \ltj@@sf@activetrue
 \let\ystrutbox\strutbox
 \newbox\dstrutbox
 \newbox\tstrutbox
@@ -388,6 +389,46 @@
     }%
   \fi}
 
+\def\ltj@@sf@tail{%
+  \@forced@series@kanjifalse
+  \let\tmp@error@fontshape\error@fontshape
+  \global\let\ltj@afont@name=\font@name
+  \edef\k@encoding{\cy@encoding}%
+  \in@true}
+\def\ltj@@sf@record{%
+  \edef\ltj@@sf@key{ltj@@sf/\begincsname t@enc@\k@encoding\endcsname/\k@encoding/\k@family/\k@series/\k@shape/\f@size/\ltj@@get@direction}%
+  \ifcsname\ltj@@sf@key\endcsname\else
+    \ifnum\ltj@@get@direction=3
+      \edef\ltj@@sf@a{\ct@encoding/\k@family/\k@series/\k@shape/\f@size}%
+      \edef\ltj@@sf@b{\cy@encoding/\k@family/\k@series/\k@shape/\f@size}%
+    \else
+      \edef\ltj@@sf@a{\cy@encoding/\k@family/\k@series/\k@shape/\f@size}%
+      \edef\ltj@@sf@b{\ct@encoding/\k@family/\k@series/\k@shape/\f@size}%
+    \fi
+    \ifnum0\ifcsname ltj@@fontjfm/\ltj@@sf@b\endcsname
+        \expandafter\ifx\csname\ltj@@sf@a\endcsname\relax\else1\fi\fi=\@ne
+      \global\expandafter\let\csname\ltj@@sf@key/t\endcsname\ct@encoding
+      \expandafter\xdef\csname\ltj@@sf@key\endcsname{%
+        \noexpand\ifnum0\noexpand\ifcsname ltj@@fontjfm/\ltj@@sf@b\noexpand\endcsname
+            \noexpand\expandafter\noexpand\ifx\noexpand\csname\ltj@@sf@a\noexpand\endcsname\relax
+            \noexpand\else1\noexpand\fi\noexpand\fi=\noexpand\@ne
+          \let\noexpand\cy@encoding\noexpand\k@encoding
+          \let\noexpand\ct@encoding\expandafter\noexpand\csname\ltj@@sf@key/t\endcsname
+          \ifnum\ltj@@get@direction=3
+            \def\noexpand\gettfont{\expandafter\noexpand\csname\ltj@@sf@a\endcsname}%
+            \expandafter\noexpand\csname\ltj@@sf@a\endcsname
+            \expandafter\noexpand\csname ltj@@fontjfm/\ltj@@sf@b\endcsname
+          \else
+            \expandafter\noexpand\csname ltj@@fontjfm/\ltj@@sf@b\endcsname
+            \def\noexpand\getjfont{\expandafter\noexpand\csname\ltj@@sf@a\endcsname}%
+            \expandafter\noexpand\csname\ltj@@sf@a\endcsname
+          \fi
+          \noexpand\ltj@@sf@tail
+        \noexpand\else
+          \noexpand\ltj@@selectfont@slow
+        \noexpand\fi}%
+    \fi
+  \fi}
 \AddToHook{selectfont}[luatexja]{%
   \ltj@@start@time@measure{selectfont}%
   \ifx\delayed@k@adjustment\@empty
@@ -409,14 +450,26 @@
     \fi
     \let\delayed@k@adjustment\@empty
   \fi
+  \ifnum0\ifcsname ltj@@sf/\begincsname t@enc@\k@encoding\endcsname/\k@encoding/\k@family/\k@series/\k@shape/\f@size/\ltj@@get@direction\endcsname
+      \ifx\kenc@update\relax \ifltj@@sf@active
+      \if@knjcmd\else \ifltjselectfont@force@define\else 1\fi\fi\fi\fi\fi=\@ne
+    \lastnamedcs
+  \else
+    \ltj@@selectfont@slow
+  \fi
+  \ltj@@stop@time@measure{selectfont}%
+}
+\def\ltj@@selectfont@slow{%
   \@forced@series@kanjifalse
   \let\tmp@error@fontshape\error@fontshape
   \let\error@fontshape\error@kfontshape
   \ltj@@is@kyenc{\k@encoding}\ifin@%
+    \let\ltj@@sf@kyenc\@ne
     \let\cy@encoding\k@encoding
     \ensure@KanjiEncodingPair{t}%
     \edef\ct@encoding{\csname t@enc@\k@encoding\endcsname}%
   \else
+    \let\ltj@@sf@kyenc\z@
     \ltj@@is@ktenc{\k@encoding}\ifin@%
       \let\ct@encoding\k@encoding
       \ensure@KanjiEncodingPair{y}%
@@ -432,6 +485,8 @@
   \kenc@update
   \global\let\font@name=\ltj@afont@name
   \let\error@fontshape\tmp@error@fontshape
+  \ifnum\ltj@@sf@kyenc=\@ne \ifltj@@sf@active
+    \unless\ifltjselectfont@force@define \ltj@@sf@record \fi\fi\fi
   \if@knjcmd \@knjcmdfalse
     \expandafter\ifx
     \csname rel@\k@encoding/\k@family/\k@series/\k@shape\endcsname\relax
@@ -447,7 +502,6 @@
     \fi
   \fi
   \global\let\font@name=\ltj@afont@name
-  \ltj@@stop@time@measure{selectfont}%
 }
 
 \bgroup
@@ -1230,6 +1284,7 @@
     \def\ltj@temp{#2}%
     \ifx\ltj@temp\empty\ltj@tempcntb="10FFFF\else\ltj@tempcntb=#2\fi\relax%"
   \fi
+  \global\ltj@@sf@activefalse
   \directlua{luatexja.jfont.set_alt_font_latex(
     \the\ltj@tempcnta,\the\ltj@tempcntb,
     '\luatexluaescapestring{\ltj@temp@afont}',
