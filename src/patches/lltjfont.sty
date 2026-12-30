@@ -58,20 +58,27 @@
 \ifdefined\cHT\else\newdimen\cHT\fi
 %\let\afont\font
 
+\newluafunction\ltj@@get@direction@inner
+\directlua{
+  local get_direction, texwrite = luatexja.unary_pars.direction, tex.write
+  local t = lua.get_functions_table()
+  t[\the\ltj@@get@direction@inner] = function() texwrite(get_direction()) end
+}
+\luadef\ltj@@get@direction\ltj@@get@direction@inner
 \let\ystrutbox\strutbox
 \newbox\dstrutbox
 \newbox\tstrutbox
 \newbox\zstrutbox
 \def\strutbox{%
-  \ifnum\ltjgetparameter{direction}=1 \dstrutbox       % dtou
-  \else\ifnum\ltjgetparameter{direction}=4 \ystrutbox  % yoko
+  \ifnum\ltj@@get@direction=1 \dstrutbox       % dtou
+  \else\ifnum\ltj@@get@direction=4 \ystrutbox  % yoko
   \else\tstrutbox  % tate and utod
   \fi\fi
 }
 \DeclareRobustCommand\strut{\relax
-  \ifnum\ltjgetparameter{direction}=1 % dtou
+  \ifnum\ltj@@get@direction=1 % dtou
     \ifmmode\copy\dstrutbox\else\unhcopy\dstrutbox\fi
-  \else\ifnum\ltjgetparameter{direction}=4 % yoko
+  \else\ifnum\ltj@@get@direction=4 % yoko
     \ifmmode\copy\ystrutbox\else\unhcopy\ystrutbox\fi
   \else % tate and utod
     \ifmmode\copy\tstrutbox\else\unhcopy\tstrutbox\fi
@@ -360,7 +367,7 @@
   \let\k@encoding\ct@encoding
   \xdef\font@name{\csname\curr@kfontshape/\f@size\endcsname}%
   \pickup@tfont
-  \ifnum\ltjgetparameter{direction}=3 \font@name
+  \ifnum\ltj@@get@direction=3 \font@name
     \ltj@@does@alt@set{\curr@kfontshape}{%
       % alt fonts の定義
       \directlua{luatexja.jfont.output_alt_font_cmd('t', '\luatexluaescapestring{\curr@kfontshape}')}%
@@ -372,7 +379,7 @@
   \let\k@encoding\cy@encoding
   \xdef\font@name{\csname\curr@kfontshape/\f@size\endcsname}%
   \pickup@jfont
-  \unless\ifnum\ltjgetparameter{direction}=3 \font@name
+  \unless\ifnum\ltj@@get@direction=3 \font@name
          \ltj@@does@alt@set{\curr@kfontshape}{%
       % alt fonts の定義
       \directlua{luatexja.jfont.output_alt_font_cmd('y', '\luatexluaescapestring{\curr@kfontshape}')}%
@@ -462,8 +469,8 @@
   \global\let\ltj@@box@dirhook@orig=\ltj@@box@dirhook
   \gdef\ltj@@box@dirhook{%
      \ltj@@box@dirhook@orig
-     \ifnum\ltjgetparameter{direction}=11
-       \ifnum\ltj@curjfnt<\z@
+     \ifnum\ltj@curjfnt<\z@
+       \ifnum\ltj@@get@direction=11
          \let\ltj@@protect\protect\set@typeset@protect
          \global\let\ltj@afont@name=\font@name
          \ltj@selectfont@yoko
@@ -1032,7 +1039,7 @@
 \let\extract@afont\extract@font
 \def\pickup@jfont{%
   \ifnum
-    \unless\ifnum\ltjgetparameter{direction}=3 1\else
+    \unless\ifnum\ltj@@get@direction=3 1\else
     \ifltjselectfont@force@define 1\else 0\fi\fi =1 %
     \expandafter \ifx \font@name \relax
        \let\extract@font\extract@jfont
@@ -1053,7 +1060,7 @@
 }
 \def\pickup@tfont{%
   \ifnum
-    \ifnum\ltjgetparameter{direction}=3 1\else
+    \ifnum\ltj@@get@direction=3 1\else
     \ifltjselectfont@force@define 1\else 0\fi\fi =1 %
     \expandafter \ifx \font@name \relax
        \let\extract@font\extract@tfont
