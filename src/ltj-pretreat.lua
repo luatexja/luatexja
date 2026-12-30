@@ -148,6 +148,7 @@ do
 local ltjs_report_stack_level = ltjs.report_stack_level
 local ltjf_font_metric_table  = ltjf.font_metric_table
 local traverse_glyph = node.direct.traverse_glyph
+local traverse_id = node.direct.traverse_id
 local cnt_stack = luatexbase.registernumber 'ltj@@stack'
 local texget, getvalue = tex.get, node.direct.getdata
 function set_box_stack_level(head, mode)
@@ -163,42 +164,32 @@ function set_box_stack_level(head, mode)
    end
    ltjs_report_stack_level(getcount(cnt_stack) + box_set)
    for _,p  in pairs(wtd) do node_free(p) end
+   if not head then return head end
+   local skip
    if ltjs.list_dir == dir_tate then
-      local p = to_direct(head)
-      while p do
-         if getid(p)==id_glyph then
-            if getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
-               local pc = ltjs_orig_char_table[p] or getchar(p)
-               local pf = ltjf_replace_altfont(attr_curtfnt, pc, p)
-               if ltjf_font_metric_table[pf].vert_activated then
-                  pc = ltjf_font_metric_table[pf].vform[pc]; if pc then setchar(p,  pc) end
-               end
-               p = node_next(p)
-               if p and getid(p)==id_glyph then
-                  if is_ucs_var_sel(getchar(p)) then 
-                     setfont(p, pf); setlang(p, lang_ja); p = node_next(p)
-                  end
-               end
-            else p = node_next(p)
+      for p in traverse_id(id_glyph, to_direct(head)) do
+         if p==skip then skip = nil
+         elseif getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
+            local pc = ltjs_orig_char_table[p] or getchar(p)
+            local pf = ltjf_replace_altfont(attr_curtfnt, pc, p)
+            if ltjf_font_metric_table[pf].vert_activated then
+               pc = ltjf_font_metric_table[pf].vform[pc]; if pc then setchar(p,  pc) end
             end
-         else p = node_next(p)
+            local q = node_next(p)
+            if q and getid(q)==id_glyph and is_ucs_var_sel(getchar(q)) then
+               setfont(q, pf); setlang(q, lang_ja); skip = q
+            end
          end
       end
    else
-      local p = to_direct(head)
-      while p do
-         if getid(p)==id_glyph then
-            if getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
-               local pf = ltjf_replace_altfont(attr_curjfnt, ltjs_orig_char_table[p] or getchar(p), p)
-               p = node_next(p)
-               if p and getid(p)==id_glyph then
-                  if is_ucs_var_sel(getchar(p)) then 
-                     setfont(p, pf); setlang(p, lang_ja); p = node_next(p)
-                  end
-               end
-            else p = node_next(p)
+      for p in traverse_id(id_glyph, to_direct(head)) do
+         if p==skip then skip = nil
+         elseif getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
+            local pf = ltjf_replace_altfont(attr_curjfnt, ltjs_orig_char_table[p] or getchar(p), p)
+            local q = node_next(p)
+            if q and getid(q)==id_glyph and is_ucs_var_sel(getchar(q)) then
+               setfont(q, pf); setlang(q, lang_ja); skip = q
             end
-         else p = node_next(p)
          end
       end
    end
