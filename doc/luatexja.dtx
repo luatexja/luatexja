@@ -690,8 +690,9 @@ and \emph{Japanese fonts} for fonts used in \textbf{JAchar}.
 %<ja>\LuaTeX-jaパッケージの動作には次のパッケージ類が必要である．
 \begin{itemize}
 \item \href{http://www.luatex.org/}{\LuaTeX}\ 1.10.0 (or later)
-%<en>  (DVI output (\cs{outputmode=0} is not supported.)
-%<ja>  （DVI出力(\cs{outputmode=0})は対応していない．）
+\item \href{https://github.com/h-kitagawa/lltgetpos/}{\Pkg{lltgetpos}}
+%<en>  (if you want to use \LuaTeX-ja with DVI output (\cs{outputmode=0}; still experimental.)
+%<ja>  （DVI出力(\cs{outputmode=0})で\LuaTeX-jaを使う場合）
 \item recent \href{https://github.com/latex3/luaotfload}{\Pkg{luaotfload}} (v3.1 or later recommended)
 \item \Pkg{adobemapping} (Adobe cmap and pdfmapping files)
 \item \href{https://github.com/josephwright/etoolbox/}{\Pkg{etoolbox}}
@@ -11197,6 +11198,7 @@ $\mathit{Nq}.\mathit{tail}$は無意味なので，
 \Param{yalbaselineshift}などは下方向への移動量である．
 
 さて，\texttt{yoffset} の増減によって見かけのグリフ位置は上下に移動するが，
+\LuaTeX の既定($\mbox{\cs{glyphdimensionsmode}}=0$)の場合，
 仮想ボディの高さ$h$，深さ$d$については
 \begin{description}
  \item[$\texttt{yoffset}\geq 0$のとき]
@@ -11207,9 +11209,10 @@ $h = \max(\texttt{height} + \texttt{yoffset}, 0)$, $d=\texttt{depth}$.
 \end{description}
 という仕様になっている．つまり，\texttt{yoffset}が負（グリフを下ける）の場合に深さは増加しな
 い（\autoref{tab:yoffset_and_im}参照）．
+\cs{glyphdimensionsmode}の値が1,~2,~3の場合はまたそれとは違う挙動を示す．
 
 \begin{table}[t]
-\caption{\texttt{yoffset} and imaginary body}
+\caption{\texttt{yoffset} and imaginary body (when $\mbox{\cs{glyphdimensionsmode}}=0$)}
 \label{tab:yoffset_and_im}
 \centering\small
 \fboxsep0pt
@@ -11234,7 +11237,7 @@ $h = \max(\texttt{height} + \texttt{yoffset}, 0)$, $d=\texttt{depth}$.
 
 \subsection{\textbf{ALchar}の補正}
 上記の問題について，\textbf{ALchar}のベースライン補正では
-「正しい深さ」を持った罫線(rule)を補うという対応策をとった．
+「正しい高さ・深さ」を持った罫線(rule)を補うという対応策をとった．
 この罫線による補正は，\textit{id}が\textit{id\_glyph}であるクラスタ単位，
 大雑把に言えば音節単位で行われる．
 文字列``Typeset''を

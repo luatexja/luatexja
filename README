@@ -1,6 +1,6 @@
 The LuaTeX-ja Package $VER$
 --------------------------------
-Copyright (c) 2011--2026 The LuaTeX-ja project
+Copyright (c) 2011--2027 The LuaTeX-ja project
 License: modified BSD (see COPYING)
 
 LuaTeX-ja is a macro package for typesetting Japanese documents with LuaTeX.
@@ -30,6 +30,7 @@ Installation
     - ltxcmds package, pdftexcmds package
     - Harano Aji fonts (https://github.com/trueroad/HaranoAjiFonts)
 	  more specifically, HaranoAjiMincho-Regular and HaranoAjiGothic-Medium
+    - lltgetpos package (if you want to use with dvilua[la]tex)
 
    Using LuaTeX-ja with Harfbuzz is not well tested.
    One might be able to typeset documents without an error, but with
