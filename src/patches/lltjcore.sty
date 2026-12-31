@@ -3,7 +3,7 @@
 %
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lltjcore}[2026-12-28 Patch to LaTeX2e Kernel for LuaTeX-ja]
+\ProvidesPackage{lltjcore}[2026-12-31 Patch to LaTeX2e Kernel for LuaTeX-ja]
 \RequirePackage{etoolbox}
 
 \def\ltj@ptcerr#1{\typeout{lltj-core: patch FAILED (\detokenize{#1})}}
@@ -37,37 +37,37 @@
   { \if_int_compare:w \ltjgetparameter{boxdir}{#1} = 1 \scan_stop:
       \prg_return_true: \else: \prg_return_false: \fi: }
 \prg_new_conditional:Npnn \platex_if_direction_yoko: { p, T, F, TF }
-  { \if_int_compare:w \ltjgetparameter{direction} = 4 \scan_stop:
+  { \if_int_compare:w \ltj@@get@direction = 4 \scan_stop:
       \prg_return_true: \else: \prg_return_false: \fi: }
 \prg_new_conditional:Npnn \platex_if_direction_utod: { p, T, F, TF }
-  { \if_int_compare:w \ltjgetparameter{direction} = 11 \scan_stop:
+  { \if_int_compare:w \ltj@@get@direction = 11 \scan_stop:
       \prg_return_true: \else: \prg_return_false: \fi: }
 \prg_new_eq_conditional:NNn
   \platex_if_direction_tate_math: \platex_if_direction_utod: { p, T, F, TF }
 \prg_new_conditional:Npnn \platex_if_direction_tate_nomath: { p, T, F, TF }
-  { \if_int_compare:w \ltjgetparameter{direction} = 3 \scan_stop:
+  { \if_int_compare:w \ltj@@get@direction = 3 \scan_stop:
       \prg_return_true: \else: \prg_return_false: \fi: }
 \prg_new_conditional:Npnn \platex_if_direction_tate: { p, T, F, TF }
-  { \if_int_compare:w \ltjgetparameter{direction} = 3 \scan_stop:
+  { \if_int_compare:w \ltj@@get@direction = 3 \scan_stop:
       \prg_return_true:
-    \else: \if_int_compare:w \ltjgetparameter{direction} = 11 \scan_stop: % utod
+    \else: \if_int_compare:w \ltj@@get@direction = 11 \scan_stop: % utod
       \prg_return_true:
     \else
       \prg_return_false:
     \fi: \fi:}
 \prg_new_conditional:Npnn \platex_if_direction_dtou: { p, T, F, TF }
-  { \if_int_compare:w \ltjgetparameter{direction} = 1 \scan_stop:
+  { \if_int_compare:w \ltj@@get@direction = 1 \scan_stop:
       \prg_return_true: \else: \prg_return_false: \fi: }
 \ExplSyntaxOff
 
 \def\cleardoublepage{\clearpage\if@twoside
   \ifodd\c@page
-    \ifnum\ltjgetparameter{direction}=3
+    \ifnum\ltj@@get@direction=3
       \hbox{}\thispagestyle{empty}\newpage
       \if@twocolumn\hbox{}\newpage\fi
     \fi
   \else
-    \ifnum\ltjgetparameter{direction}=4
+    \ifnum\ltj@@get@direction=4
       \hbox{}\thispagestyle{empty}\newpage
       \if@twocolumn\hbox{}\newpage\fi
     \fi
@@ -75,7 +75,7 @@
 
 \patchcmd\@vtryfc{\global\setbox\@outputbox\vbox{}}
   {\global\setbox\@outputbox\vbox{%
-     \unless\ifnum\ltjgetparameter{direction}=4
+     \unless\ifnum\ltj@@get@direction=4
        \primitive\everypar{}\hskip\z@\fi
   }}{}{\ltj@ptcerr{\@vtryfc}}
 
@@ -179,7 +179,7 @@
 
 %%%%%% output routine
 \AddToHook{build/page/reset}[lltjcore]{%
-  \ifnum\ltjgetparameter{direction}=4\else
+  \ifnum\ltj@@get@direction=4\else
     \dimen\z@\textwidth \textwidth\textheight \textheight\dimen\z@
   \fi
   \directlua{luatexja.lineskip.setting_backup()}%
@@ -209,7 +209,7 @@
 
 % \@make@normalcolbox
 \def\pltx@adjust@wd@outputbox{%
-  \unless\ifnum\ltjgetparameter{direction}=4
+  \unless\ifnum\ltj@@get@direction=4
     \vbox{\primitive\everypar{}\hskip\z@\primitive\par}%
    \fi}
 \patchcmd{\@make@normalcolbox}{\vskip -\@outputbox@depth\@textbottom}%
@@ -232,10 +232,10 @@
 \pretocmd\@floatboxreset{\pltx@save@float@dir}{}{\ltj@ptcerr{\@floatboxreset}}
 \patchcmd\@endfloatbox{\outer@nobreak}{\outer@nobreak\pltx@check@float@dir}{}{\ltj@ptcerr{\@endfloatbox}}
 \def\pltx@save@float@dir{%
-  \edef\pltx@float@dir@first{\ltjgetparameter{direction}}}
+  \edef\pltx@float@dir@first{\ltj@@get@direction}}
 \def\pltx@check@float@dir{%
   \ifx\pltx@float@dir@first\@undefined\else
-    \ifnum\ltjgetparameter{direction}=\pltx@float@dir@first\else
+    \ifnum\ltj@@get@direction=\pltx@float@dir@first\else
       \pltx@err@float@dir
     \fi
   \fi}
@@ -280,13 +280,13 @@
 
 %%%%%% footnote
 \renewcommand\@makefnmark{%
-  \unless\ifnum\ltjgetparameter{direction}=3
+  \unless\ifnum\ltj@@get@direction=3
     \hbox{}\hbox{\@textsuperscript{\normalfont\@thefnmark}}\hbox{}%
   \else\hbox{\yoko \@textsuperscript{\normalfont\@thefnmark}}\fi}
 \pretocmd{\footnote}{\inhibitglue}{}{\ltj@ptcerr{\footnote}}
 \pretocmd{\footnotemark}{\inhibitglue}{}{\ltj@ptcerr{\footnotemark}}
 \def\@ltj@process@makefnmark#1{%
-  \unless\ifnum\ltjgetparameter{direction}=3 #1%
+  \unless\ifnum\ltj@@get@direction=3 #1%
   \else\hbox to\z@{\hskip-.25\zw\raise.9\zh#1\hss}\fi%
 }%
 \def\@footnotemark{%
@@ -306,7 +306,7 @@
       \dimen0\dimexpr\ltjgetht0+\ltjgetdp0\relax
       \ltjsetht0\dimexpr\dimexpr\ifodd\dimen0 1sp + \fi\dimen0\relax/2
         +\vcenter@text@axis
-        -\ifnum\ltjgetparameter{direction}=3 \ltjgetparameter{talbaselineshift}
+        -\ifnum\ltj@@get@direction=3 \ltjgetparameter{talbaselineshift}
          \else\ltjgetparameter{yalbaselineshift}\fi\relax
       \ltjsetdp0\dimexpr\dimen0-\ltjgetht0\relax
       \box0 %

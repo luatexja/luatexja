@@ -23,7 +23,7 @@
 %% File: ltjclasses.dtx
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesClass{ltjbook}
-  [2026-10-25 v1.8f-ltj-28
+  [2026-12-31 v1.8f-ltj-29
  Standard LuaLaTeX-ja class]
 \RequirePackage{luatexja}
 \newcounter{@paper}
@@ -203,12 +203,12 @@
 \renewcommand{\dbltopfraction}{.7}
 \renewcommand{\dblfloatpagefraction}{.5}
 \def\pltx@cleartorightpage{\clearpage\if@twoside
-  \unless\ifodd\numexpr\c@page+\ltjgetparameter{direction}\relax
+  \unless\ifodd\numexpr\c@page+\ltj@@get@direction\relax
     \hbox{}\thispagestyle{empty}\newpage
     \if@twocolumn\hbox{}\newpage\fi
   \fi\fi}
 \def\pltx@cleartoleftpage{\clearpage\if@twoside
-  \ifodd\numexpr\c@page+\ltjgetparameter{direction}\relax
+  \ifodd\numexpr\c@page+\ltj@@get@direction\relax
     \hbox{}\thispagestyle{empty}\newpage
     \if@twocolumn\hbox{}\newpage\fi
   \fi\fi}
@@ -395,7 +395,7 @@
     \ifdefined\tagpdfsetup\tagpdfsetup{table/tagging=false}\fi
     \ifdefined\__tag_patch:thanks:n \cs_set_eq:NN \thanks \__tag_patch_thanks:n\fi
     \renewcommand{\thefootnote}{\fnsymbol{footnote}}%
-    \def\@makefnmark{\hbox{\unless\ifnum\ltjgetparameter{direction}=3~%
+    \def\@makefnmark{\hbox{\unless\ifnum\ltj@@get@direction=3~%
       \@textsuperscript{\@thefnmark}%
       \else\hbox{\yoko\@textsuperscript{\yoko\@thefnmark}}\fi}}%
      \long\def\@makefntext##1{\parindent 1em\noindent
@@ -767,7 +767,7 @@
    \advance\@enumdepth\@ne
    \edef\@enumctr{enum\romannumeral\the\@enumdepth}%
    \expandafter \list \csname label\@enumctr\endcsname{%
-      \ifnum\ltjgetparameter{direction}=3
+      \ifnum\ltj@@get@direction=3
          \ifnum \@listdepth=\@ne \topsep.5\normalbaselineskip
            \else\topsep\z@\fi
          \parskip\z@ \itemsep\z@ \parsep\z@
@@ -781,7 +781,7 @@
    \fi}{\endlist}
 \newcommand{\labelitemi}{\labelitemfont \textbullet}
 \newcommand{\labelitemii}{%
-  \ifnum\ltjgetparameter{direction}=3
+  \ifnum\ltj@@get@direction=3
      {\labelitemfont \textcircled{~}}
   \else
      {\labelitemfont \bfseries\textendash}
@@ -795,7 +795,7 @@
    \advance\@itemdepth\@ne
    \edef\@itemitem{labelitem\romannumeral\the\@itemdepth}%
    \expandafter \list \csname \@itemitem\endcsname{%
-      \ifnum\ltjgetparameter{direction}=3
+      \ifnum\ltj@@get@direction=3
          \ifnum \@listdepth=\@ne \topsep.5\normalbaselineskip
            \else\topsep\z@\fi
          \parskip\z@ \itemsep\z@ \parsep\z@
@@ -808,7 +808,7 @@
    \fi}{\endlist}
 \newenvironment{description}
   {\list{}{\labelwidth\z@ \itemindent-\leftmargin
-   \ifnum\ltjgetparameter{direction}=3
+   \ifnum\ltj@@get@direction=3
      \leftmargin\leftskip \advance\leftmargin3\Cwd
      \rightmargin\rightskip
      \labelsep=1\zw \itemsep\z@
@@ -864,11 +864,11 @@
 \setlength\belowcaptionskip{0\p@}
 \long\def\@makecaption#1#2{%
   \vskip\abovecaptionskip
-  \ifnum\ltjgetparameter{direction}=3 \sbox\@tempboxa{#1\hskip1\zw#2}%
+  \ifnum\ltj@@get@direction=3 \sbox\@tempboxa{#1\hskip1\zw#2}%
     \else\sbox\@tempboxa{#1: #2}%
   \fi
   \ifdim \wd\@tempboxa >\hsize
-    \ifnum\ltjgetparameter{direction}=3  #1\hskip1\zw#2\relax\par
+    \ifnum\ltj@@get@direction=3  #1\hskip1\zw#2\relax\par
       \else #1: #2\relax\par\fi
   \else
     \global \@minipagefalse
@@ -1092,7 +1092,7 @@
 \newcount\heisei \heisei\year \advance\heisei-1988\relax
 \def\pltx@today@year@#1{%
   \ifnum\numexpr\year-#1=1 元\else
-    \ifnum\ltjgetparameter{direction}=3
+    \ifnum\ltj@@get@direction=3
       \kansuji\numexpr\year-#1\relax
     \else
       \number\numexpr\year-#1\relax\nobreak
@@ -1109,12 +1109,12 @@
   \fi\fi}
 \def\today{{%
   \if西暦
-    \ifnum\ltjgetparameter{direction}=3 \kansuji\year
+    \ifnum\ltj@@get@direction=3 \kansuji\year
     \else\number\year\nobreak\fi 年
   \else
     \pltx@today@year
   \fi
-  \ifnum\ltjgetparameter{direction}=3
+  \ifnum\ltj@@get@direction=3
     \kansuji\month 月
     \kansuji\day 日
   \else

@@ -64,7 +64,7 @@
   \expandafter\let\csname ifltj@in@latex\expandafter\endcsname
     \csname iftrue\endcsname
   \NeedsTeXFormat{LaTeX2e}
-  \ProvidesPackage{luatexja-otf}[2022-10-02]
+  \ProvidesPackage{luatexja-otf}[2026-12-31]
 \fi                             %</LaTeX>
 
 % Load core module if not yet.
@@ -102,7 +102,7 @@
   \def\@bou#1{%
     \ifx#1\end \let\ltj@@next=\relax
     \else
-      \ifnum\ltjgetparameter{direction}=3\relax
+      \ifnum\ltj@@get@direction=3\relax
         \hbox to\z@{\vbox to\z@{\boxmaxdepth\maxdimen
           \vss\moveleft0.2\zw\hbox{\yoko\boutenchar}\nointerlineskip
           \hbox{\char\euc"A1A1}}\hss}\nobreak#1\relax
@@ -119,28 +119,28 @@
 % macros from otf.sty
 %for literature
 \protected\def\ajKunoji{%
-  \ifnum\ltjgetparameter{direction}=3 \mbox{\UTF{3033}\UTF{3035}}\else
+  \ifnum\ltj@@get@direction=3 \mbox{\UTF{3033}\UTF{3035}}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajKunojiwithBou{%
-  \ifnum\ltjgetparameter{direction}=3 \mbox{\bou{\mbox{\UTF{3033}}}\bou{\mbox{\UTF{3035}}}}\else
+  \ifnum\ltj@@get@direction=3 \mbox{\bou{\mbox{\UTF{3033}}}\bou{\mbox{\UTF{3035}}}}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajDKunoji{%
-  \ifnum\ltjgetparameter{direction}=3 \mbox{\UTF{3034}\UTF{3035}}\else
+  \ifnum\ltj@@get@direction=3 \mbox{\UTF{3034}\UTF{3035}}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajDKunojiwithBou{%
-  \ifnum\ltjgetparameter{direction}=3 \mbox{\bou{\mbox{\UTF{3034}}}\bou{\mbox{\UTF{3035}}}}\else
+  \ifnum\ltj@@get@direction=3 \mbox{\bou{\mbox{\UTF{3034}}}\bou{\mbox{\UTF{3035}}}}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajNinoji{\CID{12106}}
 \protected\def\ajvarNinoji{%
-  \ifnum\ltjgetparameter{direction}=3 \CID{12107}\else
+  \ifnum\ltj@@get@direction=3 \CID{12107}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajYusuriten{%
-  \ifnum\ltjgetparameter{direction}=3 \CID{16193}\else
+  \ifnum\ltj@@get@direction=3 \CID{16193}\else
 		\@PackageError{luatexja-otf}{A TATE character in YOKO mode!}{Change a direction to TATE.}%2003/03/12
 		\fi}
 \protected\def\ajMasu{\UTF{303c}}

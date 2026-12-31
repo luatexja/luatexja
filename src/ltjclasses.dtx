@@ -146,6 +146,7 @@
 %    |latex-lab-sec-template|にある「新実装」と同様の変更を仕込みました．}
 % \changes{v1.8f-ltj-27}{2026-10-04}{\LaTeXe~2026-11-01における|latex-lab-sec-template|の更新に追従．}
 % \changes{v1.8f-ltj-28}{2026-10-25}{さらなる|latex-lab-sec-template|の更新に追従．}
+% \changes{v1.8f-ltj-29}{2026-12-31}{組方向の取得に\cs{ltj@@get@direction}を使用．}
 % \fi
 %
 % \iffalse
@@ -175,7 +176,7 @@
 %<11pt&bk>\ProvidesFile{ltjtbk11.clo}
 %<12pt&bk>\ProvidesFile{ltjtbk12.clo}
 %</tate>
-  [2026-10-25 v1.8f-ltj-28
+  [2026-12-31 v1.8f-ltj-29
 %<article|report|book> Standard LuaLaTeX-ja class]
 %<10pt|11pt|12pt>  Standard LuaLaTeX-ja file (size option)]
 %<*driver>
@@ -1919,12 +1920,12 @@
 % \changes{v1.7d-ltj-14}{2017/02/20}{\cs{iftdir}, \cs{ifydir}を使わないように修正}
 %    \begin{macrocode}
 \def\pltx@cleartorightpage{\clearpage\if@twoside
-  \unless\ifodd\numexpr\c@page+\ltjgetparameter{direction}\relax
+  \unless\ifodd\numexpr\c@page+\ltj@@get@direction\relax
     \hbox{}\thispagestyle{empty}\newpage
     \if@twocolumn\hbox{}\newpage\fi
   \fi\fi}
 \def\pltx@cleartoleftpage{\clearpage\if@twoside
-  \ifodd\numexpr\c@page+\ltjgetparameter{direction}\relax
+  \ifodd\numexpr\c@page+\ltj@@get@direction\relax
     \hbox{}\thispagestyle{empty}\newpage
     \if@twocolumn\hbox{}\newpage\fi
   \fi\fi}
@@ -2520,7 +2521,7 @@
     \ifdefined\tagpdfsetup\tagpdfsetup{table/tagging=false}\fi
     \ifdefined\__tag_patch:thanks:n \cs_set_eq:NN \thanks \__tag_patch_thanks:n\fi
     \renewcommand{\thefootnote}{\fnsymbol{footnote}}%
-    \def\@makefnmark{\hbox{\unless\ifnum\ltjgetparameter{direction}=3~%
+    \def\@makefnmark{\hbox{\unless\ifnum\ltj@@get@direction=3~%
       \@textsuperscript{\@thefnmark}%
       \else\hbox{\yoko\@textsuperscript{\yoko\@thefnmark}}\fi}}%
 %<*tate>
@@ -3783,7 +3784,7 @@
    \advance\@enumdepth\@ne
    \edef\@enumctr{enum\romannumeral\the\@enumdepth}%
    \expandafter \list \csname label\@enumctr\endcsname{%
-      \ifnum\ltjgetparameter{direction}=3
+      \ifnum\ltj@@get@direction=3
          \ifnum \@listdepth=\@ne \topsep.5\normalbaselineskip
            \else\topsep\z@\fi
          \parskip\z@ \itemsep\z@ \parsep\z@
@@ -3813,7 +3814,7 @@
 %    \begin{macrocode}
 \newcommand{\labelitemi}{\labelitemfont \textbullet}
 \newcommand{\labelitemii}{%
-  \ifnum\ltjgetparameter{direction}=3
+  \ifnum\ltj@@get@direction=3
      {\labelitemfont \textcircled{~}}
   \else
      {\labelitemfont \bfseries\textendash}
@@ -3840,7 +3841,7 @@
    \advance\@itemdepth\@ne
    \edef\@itemitem{labelitem\romannumeral\the\@itemdepth}%
    \expandafter \list \csname \@itemitem\endcsname{%
-      \ifnum\ltjgetparameter{direction}=3
+      \ifnum\ltj@@get@direction=3
          \ifnum \@listdepth=\@ne \topsep.5\normalbaselineskip
            \else\topsep\z@\fi
          \parskip\z@ \itemsep\z@ \parsep\z@
@@ -3865,7 +3866,7 @@
 %    \begin{macrocode}
 \newenvironment{description}
   {\list{}{\labelwidth\z@ \itemindent-\leftmargin
-   \ifnum\ltjgetparameter{direction}=3
+   \ifnum\ltj@@get@direction=3
      \leftmargin\leftskip \advance\leftmargin3\Cwd
      \rightmargin\rightskip
      \labelsep=1\zw \itemsep\z@
@@ -4102,11 +4103,11 @@
 %    \begin{macrocode}
 \long\def\@makecaption#1#2{%
   \vskip\abovecaptionskip
-  \ifnum\ltjgetparameter{direction}=3 \sbox\@tempboxa{#1\hskip1\zw#2}%
+  \ifnum\ltj@@get@direction=3 \sbox\@tempboxa{#1\hskip1\zw#2}%
     \else\sbox\@tempboxa{#1: #2}%
   \fi
   \ifdim \wd\@tempboxa >\hsize
-    \ifnum\ltjgetparameter{direction}=3  #1\hskip1\zw#2\relax\par
+    \ifnum\ltj@@get@direction=3  #1\hskip1\zw#2\relax\par
       \else #1: #2\relax\par\fi
   \else
     \global \@minipagefalse
@@ -4937,7 +4938,7 @@
 %    \begin{macrocode}
 \def\pltx@today@year@#1{%
   \ifnum\numexpr\year-#1=1 元\else
-    \ifnum\ltjgetparameter{direction}=3
+    \ifnum\ltj@@get@direction=3
       \kansuji\numexpr\year-#1\relax
     \else
       \number\numexpr\year-#1\relax\nobreak
@@ -4954,12 +4955,12 @@
   \fi\fi}
 \def\today{{%
   \if西暦
-    \ifnum\ltjgetparameter{direction}=3 \kansuji\year
+    \ifnum\ltj@@get@direction=3 \kansuji\year
     \else\number\year\nobreak\fi 年
   \else
     \pltx@today@year
   \fi
-  \ifnum\ltjgetparameter{direction}=3
+  \ifnum\ltj@@get@direction=3
     \kansuji\month 月
     \kansuji\day 日
   \else

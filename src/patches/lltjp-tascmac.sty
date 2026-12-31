@@ -3,7 +3,7 @@
 %  based on tascmac.sty [2016/04/15 v2.0b (community edition)]
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lltjp-tascmac}[2022-08-24 Patch to (t)ascmac for LuaTeX-ja]
+\ProvidesPackage{lltjp-tascmac}[2026-12-31 Patch to (t)ascmac for LuaTeX-ja]
 
 \RequirePackage{tascmac}
 
@@ -12,7 +12,7 @@
 
 %% oval command
 \def\ascmac@parse@ovarg#1{%
-  \ifnum\ltjgetparameter{direction}=3\relax
+  \ifnum\ltj@@get@direction=3\relax
     \def\ascmac@ovarg{}%
     \@tfor\reserved@a:=#1\do{%
       \if l\reserved@a \edef\ascmac@ovarg{\ascmac@ovarg t}%

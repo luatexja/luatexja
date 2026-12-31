@@ -3,7 +3,7 @@
 %
 
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{lltjext}[2026-06-05 v1.2k-ltj-21 Macros for vertical writing]
+\ProvidesPackage{lltjext}[2026-12-31 v1.2k-ltj-22 Macros for vertical writing]
 \RequirePackage{luatexja}
 
 \@ifl@t@r\fmtversion{2026-06-01}{}{\usepackage{lltjext-251101}\endinput}
@@ -14,12 +14,12 @@
 \ExplSyntaxOn
 
 %%% array and tabular
-\pretocmd{\array}{\ltj@ext@dir=\ltjgetparameter{direction}\relax}{}{}
+\pretocmd{\array}{\ltj@ext@dir=\ltj@@get@direction\relax}{}{}
 \def\@tabarray{\@ifnextchar<\p@tabarray{\p@tabarray<Z>}}
 \def\p@tabarray<#1>{\@ifnextchar[%]
    {\p@array<#1>}{\p@array<#1>[c]}}
 \def\p@array<#1>[#2]#3{%
-  \ifnum\ltj@ext@dir=0~ \ltj@ext@dir=\ltjgetparameter{direction}\relax\fi
+  \ifnum\ltj@ext@dir=0~ \ltj@ext@dir=\ltj@@get@direction\relax\fi
   \let\box@dir\relax
   %% determine strutbox
   \if #1z\relax
@@ -90,7 +90,7 @@
 }
 
 \patchcmd{\@tabular}{\hbox\bgroup}{%
-  \hbox\bgroup\ltj@ext@dir=\ltjgetparameter{direction}\relax}{}{\typeout{lltjext patch failed @tabular}}
+  \hbox\bgroup\ltj@ext@dir=\ltj@@get@direction\relax}{}{\typeout{lltjext patch failed @tabular}}
 \@namedef{tabular*}{\@ifnextchar<{\p@stabular}{\p@stabular<Z>}}%>
 \def\p@stabular<#1>#2{%
    \setlength\dimen@{#2}%
@@ -283,15 +283,15 @@
   \@tempswafalse
   % \@tempswa: 基本組の組方向とキャプションの組方向が直交するか？
   \if y\caption@dir \let\captiondir\yoko
-    \ifodd\ltjgetparameter{direction}\relax\@tempswatrue\fi
+    \ifodd\ltj@@get@direction\relax\@tempswatrue\fi
   \else\if z\caption@dir \let\captiondir\relax
-    \ifnum\ltjgetparameter{direction}=3~ \let\captiondir\utod\fi
+    \ifnum\ltj@@get@direction=3~ \let\captiondir\utod\fi
   \else\if d\caption@dir \let\captiondir\dtou
-    \ifodd\ltjgetparameter{direction}\else\@tempswatrue\fi
+    \ifodd\ltj@@get@direction\else\@tempswatrue\fi
   \else\if u\caption@dir \let\captiondir\utod
-    \ifodd\ltjgetparameter{direction}\else\@tempswatrue\fi
+    \ifodd\ltj@@get@direction\else\@tempswatrue\fi
   \else\if t\caption@dir \let\captiondir\tate
-    \ifodd\ltjgetparameter{direction}\else\@tempswatrue\fi
+    \ifodd\ltj@@get@direction\else\@tempswatrue\fi
   \fi\fi\fi\fi\fi
   \setbox0\hbox{\hbox{\captiondir
      \captionfontsetup\parindent\z@\inhibitglue
@@ -336,7 +336,7 @@
   \UseTaggingSocket{minipage/before}% new
   \let\box@dir\relax
   \if #1z\relax
-    \ifnum\ltjgetparameter{direction}=3~
+    \ifnum\ltj@@get@direction=3~
       \let\box@dir\utod
     \fi
   \else
@@ -347,7 +347,7 @@
     \fi\fi\fi\fi
   \fi
   \ifx\box@dir\relax
-    \ifcase\ltjgetparameter{direction}\relax
+    \ifcase\ltj@@get@direction\relax
        \or   \let\box@dir\dtou
        \or\or\let\box@dir\tate
        \or   \let\box@dir\yoko
@@ -461,7 +461,7 @@
   \fi\fi}
 \let\fork@parbox@option@@C=\fork@parbox@option@@B
 \def\fork@parbox@option<#1>[#2]{%
-  \let\box@dir\relax \ltj@ext@dir=\ltjgetparameter{direction}\relax
+  \let\box@dir\relax \ltj@ext@dir=\ltj@@get@direction\relax
   \if #1z\relax
     \ifnum\ltj@ext@dir=3~
       \let\box@dir\utod
@@ -521,7 +521,7 @@
 \def\@iimakePbox<#1>#2[#3]#4{%
   \bgroup\let\box@dir\relax\let\pbox@vertical@adjust\relax
   \if #1z\relax
-    \ifnum\ltjgetparameter{direction}=3\relax
+    \ifnum\ltj@@get@direction=3\relax
       \let\box@dir\utod
       \def\pbox@vertical@adjust{%
         \raise\the\dimexpr
@@ -530,14 +530,14 @@
   \else
     \if #1y     \let\box@dir\yoko
     \else\if #1t\let\box@dir\tate
-      \ifnum\ltjgetparameter{direction}=11\relax
+      \ifnum\ltj@@get@direction=11\relax
       \def\pbox@vertical@adjust{%
         \raise\the\dimexpr
         \ltjgetparameter{talbaselineshift}-\ltjgetparameter{yalbaselineshift}}
       \fi
     \else\if #1d\let\box@dir\dtou
     \else\if #1u\let\box@dir\utod
-      \ifnum\ltjgetparameter{direction}=3\relax
+      \ifnum\ltj@@get@direction=3\relax
         \def\pbox@vertical@adjust{%
           \raise\the\dimexpr
           \ltjgetparameter{yalbaselineshift}-\ltjgetparameter{talbaselineshift}}
@@ -545,7 +545,7 @@
     \fi\fi\fi\fi
   \fi
   \ifx\box@dir\relax
-    \ifcase\ltjgetparameter{direction}
+    \ifcase\ltj@@get@direction
        \or   \let\box@dir\dtou
        \or\or\let\box@dir\tate
        \or   \let\box@dir\yoko
@@ -580,7 +580,7 @@
   }%
   \bgroup\let\box@dir\relax
   \if #1z\relax
-    \ifnum\ltjgetparameter{direction}=3~
+    \ifnum\ltj@@get@direction=3~
       \let\box@dir\utod
     \fi
   \else
@@ -591,7 +591,7 @@
     \fi\fi\fi\fi
   \fi
   \ifx\box@dir\relax
-    \ifcase\ltjgetparameter{direction}
+    \ifcase\ltj@@get@direction
        \or   \let\box@dir\dtou
        \or\or\let\box@dir\tate
        \or   \let\box@dir\yoko
@@ -613,8 +613,8 @@
     \ltjsetht\@picbox\@picht \ltjsetdp\@picbox\z@
   }%
   \@tempswafalse
-  \ifnum\ltjgetparameter{direction}=3~  \@tempswatrue\fi
-  \ifnum\ltjgetparameter{direction}=11~ \@tempswatrue\fi
+  \ifnum\ltj@@get@direction=3~  \@tempswatrue\fi
+  \ifnum\ltj@@get@direction=11~ \@tempswatrue\fi
   \if@tempswa
     \ifx\box@dir\yoko % この場合だけ垂直位置補正が必要
      \ltjsetht\@picbox\dimexpr\ltjgetht\@picbox+\ltjgetdp\@picbox\relax
@@ -647,14 +647,14 @@
 \def\@rensuji{\@ifnextchar[{\@@rensuji}{\@@rensuji[c]}}
 \def\@@rensuji[#1]#2{%
   \ifvmode\leavevmode\fi
-  \ifnum\ltjgetparameter{direction}=4~ \hbox{#2}\else
+  \ifnum\ltj@@get@direction=4~ \hbox{#2}\else
   \hskip\rensujiskip
   \setbox\tw@\hbox{漢}% 「あ」では仮名書体使用時がまずそう
   \@tempdimb\ltjgetht\tw@ \advance\@tempdimb\ltjgetdp\tw@
   \ifnot@advanceline\not@advancelinefalse\else
     \setbox\z@\hbox{\yoko#2}%
     \@tempdima\ltjgetht\z@ \advance\@tempdima\ltjgetdp\z@
-    \ifnum\ltjgetparameter{direction}=1~
+    \ifnum\ltj@@get@direction=1~
       % 周囲が dtou の場合には，高さ \ltjgetht\tw@, 深さ \ltjgetdp\tw@ のボックスを基準としている．
       \if #1c\relax\vrule \@width \z@ \@height\dimexpr.5\@tempdima+.5\ltjgetht\tw@-.5\ltjgetdp\tw@
                           \@depth\dimexpr.5\@tempdima-.5\ltjgetht\tw@+.5\ltjgetdp\tw@
@@ -670,7 +670,7 @@
       \fi\fi
     \fi
   \fi
-  \ifnum\ltjgetparameter{direction}=1~
+  \ifnum\ltj@@get@direction=1~
     \if #1c\relax\hbox to\@tempdimb{\yoko\hss#2\hss\kern-\ltjgetdp\tw@}%
     \else\if #1r\relax\vbox{\hbox to\@tempdimb{\yoko\hss#2\kern-\ltjgetdp\tw@}}%
     \else\lower\ltjgetdp\tw@\vtop{\hbox to\@tempdimb{\yoko#2\hss}}%
@@ -692,7 +692,7 @@
 %%% kanji
 \def\Kanji#1{\expandafter\@Kanji\csname c@#1\endcsname}
 \def\@Kanji#1{\kansuji #1}
-\def\kanji{\ifnum\ltjgetparameter{direction}=3~ \expandafter\kansuji\fi}
+\def\kanji{\ifnum\ltj@@get@direction=3~ \expandafter\kansuji\fi}
 
 %%% bou
 %%%
@@ -701,7 +701,7 @@
 \def\@bou#1{%
   \ifx#1\end \let\ltj@@next=\relax
   \else
-    \ifnum\ltjgetparameter{direction}=3~
+    \ifnum\ltj@@get@direction=3~
       \hbox to\z@{\vbox to\z@{\boxmaxdepth\maxdimen
         \vss\moveleft0.2\zw\hbox{\yoko\boutenchar}\nointerlineskip
         \hbox{\char\euc"A1A1}}\hss}\nobreak#1\relax
@@ -715,7 +715,7 @@
 
 %%% kasen
 \DeclareRobustCommand\kasen[1]{%
-  \ifnum\ltjgetparameter{direction}=3~
+  \ifnum\ltj@@get@direction=3~
     \setbox\z@\hbox{#1}\leavevmode\raise.7\zw
     \hbox to\z@{\vrule\@width\wd\z@ \@depth\z@ \@height.4\p@\hss}%
     \box\z@
@@ -723,7 +723,7 @@
 
 %%% references
 \def\@eqnnum{{\reset@font\rmfamily \normalcolor
-  \ifnum\ltjgetparameter{direction}=11~\raise.25\zh\hbox{\yoko(\theequation)}%
+  \ifnum\ltj@@get@direction=11~\raise.25\zh\hbox{\yoko(\theequation)}%
   \else (\theequation)\fi}}
 \def\@thecounter#1{\noexpand\rensuji{\noexpand\arabic{#1}}}
 \def\@thmcounter#1{\noexpand\rensuji{\noexpand\arabic{#1}}}
