@@ -418,8 +418,8 @@ function calc_np_aux_glyph_common(lp, acc_flag)
       lp=lx
       local r
       if adj_dp>node_dp or adj_ht>node_ht then
-            r = node_new(id_rule,0,first_glyph)
-            setwhd(r, 65536, adj_ht, adj_dp); setdir(r, tex_dir)
+            r = node_new(id_rule,3,first_glyph)
+            setwhd(r, 0, adj_ht, adj_dp); setdir(r, tex_dir)
             set_attr(r, attr_icflag, PROCESSED)
       end
       if last_glyph then

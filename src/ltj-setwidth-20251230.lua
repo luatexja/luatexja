@@ -97,8 +97,6 @@ do
 end
 local min, max, floor, abs = math.min, math.max, math.floor, math.abs
 
-local rule_subtype = (status.luatex_version>=85) and 3 or 0
-
 -- 和文文字の位置補正（横）
 local function capsule_glyph_yoko(p, met, char_data, head, dir)
    if not char_data then return node_next(p), head, p end
@@ -122,7 +120,7 @@ local function capsule_glyph_yoko(p, met, char_data, head, dir)
          setoffsets(p, xo - fshift.left, yo - kbl - fshift.down)
          return node_next(p), head, p
       elseif ht_diff >= 0 and dp_diff >=0 then -- rule
-         local box = node_new(id_rule, rule_subtype, p)
+         local box = node_new(id_rule, 3, p)
          local xo, yo = getoffsets(p)
          setoffsets(p, xo, yo - kbl - fshift.down)
          setwhd(box, 0, fheight - kbl, fdepth + kbl)
@@ -327,7 +325,7 @@ function luatexja.setwidth.apply_ashift_math(head, last, attr_ablshift, dir)
             local d, yo, abl = getdepth(p), getfield(p, 'yoffset'), get_attr(p,attr_ablshift) or 0
             setfield(p, 'yoffset', yo - abl)
             if yo-abl<0 then
-              local box = node_new(id_rule, rule_subtype, p)
+              local box = node_new(id_rule, 3, p)
               setwhd(box, 0, 0, d - yo + abl); setdir(box, dir)
               set_attr(box, attr_icflag, PACKED)
               head = node_insert_before(head, p, box)

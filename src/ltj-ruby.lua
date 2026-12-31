@@ -3,7 +3,7 @@
 --
 luatexbase.provides_module({
   name = 'luatexja.ruby',
-  date = '2024-09-06',
+  date = '2027-01-01',
   description = 'Ruby annotation',
 })
 luatexja.ruby = {}
@@ -424,7 +424,7 @@ local function new_ruby_box(r, p, tmp_tbl, no_begin, no_end, w)
          setlist(rt, nil); node_free(rt);
       end
    end
-   local a, k = node_new(id_rule), node_new(id_kern, 1)
+   local a, k = node_new(id_rule, 3), node_new(id_kern, 1)
    setwhd(a, 0, 0, 0); setkern(k, tmp_tbl.intergap)
    insert_after(r, r, a); insert_after(r, a, k);
    insert_after(r, k, p); setnext(p, nil)
@@ -556,7 +556,7 @@ do
    nt = w
    for i = 1, cmp do
       -- rule
-      local nta = node_new(id_rule, 0, w); -- INHERIT ATTRIBUTES OF w
+      local nta = node_new(id_rule, 3, w); -- INHERIT ATTRIBUTES OF w
       setwhd(nta, coef[i*2][2*cmp+2], ht, dp)
       insert_after(head, nt, nta)
       set_attr(nta, attr_ruby, 2*i+1)
