@@ -322,7 +322,8 @@ end
 
 local calc_np_aux_glyph_common
 do -- 002 ---------------------------------------
-   local min, max = math.min, math.max
+   local max = math.max
+   local offset_to_hd = luatexja.offset_to_hd
    local getwhd = node.direct.getwhd
    local attr_jchar_class = luatexbase.attributes['ltj@charclass']
    local attr_jchar_code = luatexbase.attributes['ltj@charcode']
@@ -361,7 +362,8 @@ function calc_np_aux_glyph_common(lp, acc_flag)
       local first_glyph, last_glyph = lp
       set_attr(lp, attr_icflag, PROCESSED); Np.last = lp
       local y_adjust = get_attr(lp,attr_ablshift) or 0
-      local node_depth = getdepth(lp) + min(y_adjust, 0)
+      local _, od = offset_to_hd(-y_adjust)
+      local node_depth = getdepth(lp) + od
       local adj_depth = (y_adjust>0) and (getdepth(lp) + y_adjust) or 0
       if y_adjust~=0 then setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust) end
       lp = node_next(lp)
@@ -378,10 +380,10 @@ function calc_np_aux_glyph_common(lp, acc_flag)
                if y_adjust==0 then
                   node_depth = max(getdepth(lx), node_depth)
                else  
-                  local d = getdepth(lx)
-                  node_depth = max(d + min(y_adjust, 0), node_depth)
+                  local d = getdepth(lx); local _, od = offset_to_hd(-y_adjust)
+                  node_depth = max(d + od, node_depth)
                   adj_depth = (y_adjust>0) and max(d + y_adjust, adj_depth) or adj_depth
-                  setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust);
+                  if y_adjust~=0 then setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust) end
                end
                lx = node_next(lx)
             elseif lid==id_kern then
@@ -389,10 +391,14 @@ function calc_np_aux_glyph_common(lp, acc_flag)
                if ls==2 then -- アクセント用の kern
                   set_attr(lx, attr_icflag, PROCESSED)
                   lx = node_next(lx) -- lx: アクセント本体
-                  if getid(lx)==id_glyph then
-                     setfield(lx, 'yoffset', getfield(lx, 'yoffset') - (get_attr(lx,attr_ablshift) or 0))
-                  else -- アクセントは上下にシフトされている
-                     setshift(lx, getshift(lx) + (get_attr(lx,attr_ablshift) or 0))
+                  local lxa = get_attr(lx,attr_ablshift) or 0
+                  if lxa~=0 then
+                     if getid(lx)==id_glyph then
+                        setfield(lx, 'yoffset', getfield(lx, 'yoffset') - lxa)
+                     elseif (get_attr(lx,attr_ablshift) or 0)~=0 then
+                        -- アクセントは上下にシフトされている
+                        setshift(lx, getshift(lx) + lxa)
+                     end
                   end
                   set_attr(lx, attr_icflag, PROCESSED)
                   lx = node_next(lx); set_attr(lx, attr_icflag, PROCESSED)

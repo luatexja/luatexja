@@ -100,6 +100,30 @@ do
     end
 end
 
+
+do
+   local aux={
+     [0]=function(y) return y, ((y>0) and -y or 0) end,
+     [1]=function(y) return y, -y end,
+     [2]=function(y) return ((y>0) and y or 0), ((y<0) and -y or 0) end,
+   }
+   local zero_func = function(y) return 0, 0 end
+   local mt_aux = { __index = function() return zero_func end }
+   setmetatable(aux, mt_aux)
+   function luatexja.offset_to_hd(y) return (aux[tex.glyphdimensionsmode])(y) end
+end
+do
+   local aux={
+     [0]=function(y) return ((y>0) and -y or 0) end,
+     [1]=function(y) return -y end,
+     [2]=function(y) return ((y<0) and -y or 0) end,
+   }
+   local zero_func = function(y) return 0 end
+   local mt_aux = { __index = function() return zero_func end }
+   setmetatable(aux, mt_aux)
+   function luatexja.offset_to_d(y) return (aux[tex.glyphdimensionsmode])(y) end
+end
+
 --- 以下は全ファイルで共有される定数
 local icflag_table = {}
 luatexja.icflag_table = icflag_table
@@ -360,8 +384,7 @@ end
 function luatexja.ext_print_global()
    if luatexja.isglobal=='global' then tex.sprint(cat_lp, '\\global') end
 end
-
-
+   
 -- main process
 do
    local start_time_measure, stop_time_measure

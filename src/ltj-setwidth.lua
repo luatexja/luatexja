@@ -43,6 +43,8 @@ local node_insert_before = node.direct.insert_before
 local node_insert_after = node.direct.insert_after
 local round = tex.round
 local node_new = luatexja.dnode_new
+local offset_to_hd = luatexja.offset_to_hd
+local offset_to_d = luatexja.offset_to_d
 
 local id_glyph  = node.id 'glyph'
 local id_kern   = node.id 'kern'
@@ -114,10 +116,11 @@ local function capsule_glyph_yoko(p, met, char_data, head, dir)
    local fheight= char_data.height or pheight
    local fdepth = char_data.depth or pdepth
    if pwidth==fwidth then
-      -- 補正後glyph node は ht: p.height - kbl - down, dp: p.depth + min(0, kbl+down) を持つ
+      local oh, od = offset_to_hd( -kbl - fshift.down)
+      -- 補正後glyph node は ht: p.height + oh, dp: p.depth + od を持つ
       -- 設定されるべき寸法: ht: fheight - kbl, dp: fdepth + kbl
-      local ht_diff = fheight + fshift.down - pheight
-      local dp_diff = fdepth  + kbl - pdepth - min(kbl + fshift.down, 0)
+      local ht_diff = fheight - kbl - ( pheight + oh )
+      local dp_diff = fdepth  + kbl - ( pdepth  + od )
       if ht_diff == 0 and dp_diff ==0 then -- offset only
          set_attr(p, attr_icflag, PROCESSED)
          local xo, yo = getoffsets(p)
@@ -366,9 +369,9 @@ do
       for lp in traverse_glyph(head) do
          y_adjust = get_attr(lp,attr_ablshift) or 0
          local ld = getdepth(lp)
-         node_depth = max(ld + min(y_adjust, 0), node_depth)
+         node_depth = max(ld + offset_to_d(-y_adjust), node_depth)
          adj_depth = (y_adjust>0) and max(ld + y_adjust, adj_depth) or adj_depth
-         setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust)
+         if y_adjust~=0 then setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust) end
       end
       if adj_depth>node_depth then
          local r = node_new(id_rule,rule_subtype, head)
