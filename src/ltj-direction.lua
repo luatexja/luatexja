@@ -1252,9 +1252,11 @@ end
          setlist(b, a); a = b
       end
       setlist(shipout_temp, a); finalize_inner(shipout_temp, dir_yoko)
-      --luatexja.ext_show_node(node.direct.tonode(shipout_temp), '> ', print)
-      a = copy(getlist(shipout_temp)); setlist(shipout_temp, nil)
-      stop_time_measure 'box_primitive_hook'
-      return to_node(a)
+      if a_dir~=dir_yoko then
+         a = copy(getlist(shipout_temp)); setlist(shipout_temp, nil)
+         stop_time_measure 'box_primitive_hook'; return to_node(a)
+      else
+         setlist(shipout_temp, nil); return head
+      end
    end
 end
