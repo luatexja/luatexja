@@ -1256,7 +1256,7 @@ end
          a = copy(getlist(shipout_temp)); setlist(shipout_temp, nil)
          stop_time_measure 'box_primitive_hook'; return to_node(a)
       else
-         setlist(shipout_temp, nil); return head
+         setlist(shipout_temp, nil); return true
       end
    end
 end
