@@ -147,7 +147,6 @@ local set_box_stack_level
 do
 local ltjs_report_stack_level = ltjs.report_stack_level
 local ltjf_font_metric_table  = ltjf.font_metric_table
-local traverse_glyph = node.direct.traverse_glyph
 local traverse_id = node.direct.traverse_id
 local cnt_stack = luatexbase.registernumber 'ltj@@stack'
 local texget, getvalue = tex.get, node.direct.getdata
@@ -176,8 +175,10 @@ function set_box_stack_level(head, mode)
                pc = ltjf_font_metric_table[pf].vform[pc]; if pc then setchar(p,  pc) end
             end
             local q = node_next(p)
-            if q and getid(q)==id_glyph and is_ucs_var_sel(getchar(q)) then
-               setfont(q, pf); setlang(q, lang_ja); skip = q
+            if q and getid(q)==id_glyph then
+               if is_ucs_var_sel(getchar(q)) then
+                  setfont(q, pf); setlang(q, lang_ja); skip = q
+               end
             end
          end
       end
@@ -187,8 +188,10 @@ function set_box_stack_level(head, mode)
          elseif getlang(p)==lang_ja and has_attr(p, attr_icflag, 0) then
             local pf = ltjf_replace_altfont(attr_curjfnt, ltjs_orig_char_table[p] or getchar(p), p)
             local q = node_next(p)
-            if q and getid(q)==id_glyph and is_ucs_var_sel(getchar(q)) then
-               setfont(q, pf); setlang(q, lang_ja); skip = q
+            if q and getid(q)==id_glyph then
+               if is_ucs_var_sel(getchar(q)) then
+                  setfont(q, pf); setlang(q, lang_ja); skip = q
+               end
             end
          end
       end

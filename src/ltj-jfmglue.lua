@@ -3,7 +3,7 @@
 --
 luatexbase.provides_module({
   name = 'luatexja.jfmglue',
-  date = '2026-01-07',
+  date = '2026-12-31',
   description = 'Insertion process of JFM glues, [x]kanjiskip and others',
 })
 luatexja.jfmglue = luatexja.jfmglue or {}
@@ -323,7 +323,6 @@ end
 local calc_np_aux_glyph_common
 do -- 002 ---------------------------------------
    local min, max = math.min, math.max
-   local getlang, lang_ja = node.direct.getlang, luatexja.lang_ja
    local getwhd = node.direct.getwhd
    local attr_jchar_class = luatexbase.attributes['ltj@charclass']
    local attr_jchar_code = luatexbase.attributes['ltj@charcode']
@@ -372,16 +371,17 @@ function calc_np_aux_glyph_common(lp, acc_flag)
          if lx==last or  lai>=PACKED then break
          else
             local lid = getid(lx)
-            if lid==id_glyph and not (getlang(lx)==lang_ja and getfont(lx)~=0) then
+            if lid==id_glyph and not if_lang_ja(lx) then
                -- 欧文文字
                last_glyph = lx; set_attr(lx, attr_icflag, PROCESSED); Np.last = lx
                y_adjust = get_attr(lx,attr_ablshift) or 0
                if y_adjust==0 then
-                  local d = getdepth(lx); if d>node_depth then node_depth = d end
-               else
-                  node_depth = max(getdepth(lx) + min(y_adjust, 0), node_depth)
-                  adj_depth = (y_adjust>0) and max(getdepth(lx) + y_adjust, adj_depth) or adj_depth
-                  setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust)
+                  node_depth = max(getdepth(lx), node_depth)
+               else  
+                  local d = getdepth(lx)
+                  node_depth = max(d + min(y_adjust, 0), node_depth)
+                  adj_depth = (y_adjust>0) and max(d + y_adjust, adj_depth) or adj_depth
+                  setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust);
                end
                lx = node_next(lx)
             elseif lid==id_kern then

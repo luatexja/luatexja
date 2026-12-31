@@ -3,7 +3,7 @@
 --
 luatexbase.provides_module({
   name = 'luatexja.stack',
-  date = '2022-08-20',
+  date = '2026-12-31',
   description = 'LuaTeX-ja stack system',
 })
 luatexja.stack = {}
