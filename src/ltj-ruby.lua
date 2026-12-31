@@ -762,7 +762,7 @@ do
          while ha do
             local hai = getid(ha)
             local i = ((hai == id_glue and getsubtype(ha)==0)
-                       or (hai == id_rule and getsubtype(ha)==0)
+                       or (hai == id_rule and getsubtype(ha)==3)
                        or (hai == id_whatsit and getsubtype(ha)==sid_user
                            and getfield(ha, 'user_id', RUBY_POST)))
                   and get_attr(ha, attr_ruby) or 0
@@ -791,7 +791,7 @@ do
       while ha do
          local hai = getid(ha)
          local i = ((hai == id_glue and getsubtype(ha)==0)
-                    or (hai == id_rule and getsubtype(ha)==0)
+                    or (hai == id_rule and getsubtype(ha)==3)
                     or (hai == id_whatsit and getsubtype(ha)==sid_user
                         and getfield(ha, 'user_id', RUBY_POST)))
                and get_attr(ha, attr_ruby) or 0
