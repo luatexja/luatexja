@@ -382,9 +382,14 @@ function calc_np_aux_glyph_common(lp, acc_flag)
                if y_adjust~=0 then
                   -- if y_adjust==0, no need to update node_*, adj_*
                   oh, od = offset_to_hd(-y_adjust)
-                  lh, ld = getheight(lx), getdepth(lx)
-                  node_ht, node_dp = max(lh + oh, node_ht), max(ld + od, node_dp)
-                  adj_ht, adj_dp = max(lh - y_adjust, adj_ht), max(ld + y_adjust, adj_dp)
+                  if oh==0 then
+                     local lh = getheight(lx)
+                     node_ht, adj_ht = max(lh + oh, node_ht), max(lh - y_adjust, adj_ht)
+                  end
+                  if od==0 then
+                     local ld = getdepth(lx)
+                     node_dp, adj_dp = max(ld + od, node_dp), max(ld + y_adjust, adj_dp)
+                  end
                   setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust)
                end
                lx = node_next(lx)

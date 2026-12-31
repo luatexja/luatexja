@@ -366,10 +366,15 @@ do
       for lp in traverse_glyph(head) do
          y_adjust = get_attr(lp,attr_ablshift) or 0
          if y_adjust~=0 then 
-            local lh, ld = getheight(lp), getdepth(lp)
             local oh, od = offset_to_hd(-y_adjust)
-            node_ht = max(lh + oh, node_ht); node_dp = max(ld + od, node_dp)
-            adj_dp = max(ld + y_adjust, adj_dp); adj_ht = max(lh - y_adjust, adj_ht)
+            if oh==0 then
+               local lh = getheight(lp)
+               node_ht, adj_ht = max(lh + oh, node_ht), max(lh - y_adjust, adj_ht)
+            end
+            if od==0 then
+               local ld = getdepth(lp)
+               node_dp, adj_dp = max(ld + od, node_dp), max(ld + y_adjust, adj_dp)
+            end
             setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust)
         end
       end

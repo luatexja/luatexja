@@ -1,4 +1,5 @@
 %#!luatex
+\directlua{luatexja_cmapidv = true}
 \input luatexja.sty
 
 \hoffset=-0.5in
@@ -20,10 +21,23 @@
 \ltjsetparameter{yalbaselineshift=0pt,yjabaselineshift=0pt}
 \setbox0=\hbox{\d Hy}\dumplist0
 
-\ltjsetparameter{yalbaselineshift=-10pt}\gbox{Hy}
-\ltjsetparameter{yalbaselineshift=-0pt}\gbox{Hy}
-\ltjsetparameter{yalbaselineshift=10pt}\gbox{Hy}
-\ltjsetparameter{yalbaselineshift=20pt}\gbox{Hy}
+\def\TESTF#1{\discretionary{}{}{#1}}
+\def\TEST#1{\par\noindent
+{■{\tentt\string\glyphdimensionsmode=#1}\glyphdimensionsmode=#1
+\ltjsetparameter{yalbaselineshift=0pt,yjabaselineshift=0pt}
+{\ltjsetparameter{yalbaselineshift=-10pt}\gbox{\TESTF{.Hy}}
+\ltjsetparameter{yalbaselineshift=-5pt}\gbox{\TESTF{.Hy}}
+\ltjsetparameter{yalbaselineshift=-0pt}\gbox{\TESTF{.Hy}}
+\ltjsetparameter{yalbaselineshift=5pt}\gbox{\TESTF{.Hy}}
+\ltjsetparameter{yalbaselineshift=10pt}\gbox{\TESTF{.Hy}}
+\ltjsetparameter{yalbaselineshift=20pt}\gbox{\TESTF{.Hy}}}}
+\par}
+\TEST0
+\TEST1
+\TEST2
+\TEST3
+
+\glyphdimensionsmode=0
 
 \jfont\f=psft:Ryumin-Light:jfm=ujis at 20pt\f
 \ltjsetparameter{yalbaselineshift=0pt,yjabaselineshift=0pt}
