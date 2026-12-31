@@ -44,7 +44,6 @@ local node_insert_after = node.direct.insert_after
 local round = tex.round
 local node_new = luatexja.dnode_new
 local offset_to_hd = luatexja.offset_to_hd
-local offset_to_d = luatexja.offset_to_d
 
 local id_glyph  = node.id 'glyph'
 local id_kern   = node.id 'kern'
@@ -102,8 +101,6 @@ do
 end
 local min, max, floor, abs = math.min, math.max, math.floor, math.abs
 
-local rule_subtype = (status.luatex_version>=85) and 3 or 0
-
 -- 和文文字の位置補正（横）
 local function capsule_glyph_yoko(p, met, char_data, head, dir)
    if not char_data then return node_next(p), head, p end
@@ -127,7 +124,7 @@ local function capsule_glyph_yoko(p, met, char_data, head, dir)
          setoffsets(p, xo - fshift.left, yo - kbl - fshift.down)
          return node_next(p), head, p
       elseif ht_diff >= 0 and dp_diff >=0 then -- rule
-         local box = node_new(id_rule, rule_subtype, p)
+         local box = node_new(id_rule, 3, p)
          local xo, yo = getoffsets(p)
          setoffsets(p, xo - fshift.left, yo - kbl - fshift.down)
          setwhd(box, 0, fheight - kbl, fdepth + kbl)
@@ -344,7 +341,7 @@ function luatexja.setwidth.apply_ashift_math(head, last, attr_ablshift, dir)
             local d, yo, abl = getdepth(p), getfield(p, 'yoffset'), get_attr(p,attr_ablshift) or 0
             setfield(p, 'yoffset', yo - abl)
             if yo-abl<0 then
-              local box = node_new(id_rule, rule_subtype, p)
+              local box = node_new(id_rule, 3, p)
               setwhd(box, 0, 0, d - yo + abl); setdir(box, dir)
               set_attr(box, attr_icflag, PACKED)
               head = node_insert_before(head, p, box)
@@ -365,17 +362,20 @@ do
    local function ashift_disc_inner(field)
       local head = getfield(disc, field)
       if not head then return end
-      local y_adjust, node_depth, adj_depth = 0, 0, 0
+      local y_adjust, node_ht, adj_ht, node_dp, adj_dp = 0, 0, 0, 0, 0
       for lp in traverse_glyph(head) do
          y_adjust = get_attr(lp,attr_ablshift) or 0
-         local ld = getdepth(lp)
-         node_depth = max(ld + offset_to_d(-y_adjust), node_depth)
-         adj_depth = (y_adjust>0) and max(ld + y_adjust, adj_depth) or adj_depth
-         if y_adjust~=0 then setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust) end
+         if y_adjust~=0 then 
+            local lh, ld = getheight(lp), getdepth(lp)
+            local oh, od = offset_to_hd(-y_adjust)
+            node_ht = max(lh + oh, node_ht); node_dp = max(ld + od, node_dp)
+            adj_dp = max(ld + y_adjust, adj_dp); adj_ht = max(lh - y_adjust, adj_ht)
+            setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust)
+        end
       end
-      if adj_depth>node_depth then
-         local r = node_new(id_rule,rule_subtype, head)
-         setwhd(r, 0, 0, adj_depth); setdir(r, tex_dir)
+      if adj_dp>node_dp or adj_ht>node_ht then
+         local r = node_new(id_rule,3, head)
+         setwhd(r, 0, adj_ht, adj_dp); setdir(r, tex_dir)
          set_attr(r, attr_icflag, PROCESSED)
          if field=='post' then
             node_insert_after(head, head, r)

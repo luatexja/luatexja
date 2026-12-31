@@ -28,6 +28,7 @@ local getglue = node.direct.getglue
 local getsubtype = node.direct.getsubtype
 local getshift = node.direct.getshift
 local getwidth = node.direct.getwidth
+local getheight = node.direct.getheight
 local getdepth = node.direct.getdepth
 local getpenalty = node.direct.getpenalty
 local setfield = node.direct.setfield
@@ -362,9 +363,10 @@ function calc_np_aux_glyph_common(lp, acc_flag)
       local first_glyph, last_glyph = lp
       set_attr(lp, attr_icflag, PROCESSED); Np.last = lp
       local y_adjust = get_attr(lp,attr_ablshift) or 0
-      local _, od = offset_to_hd(-y_adjust)
-      local node_depth = getdepth(lp) + od
-      local adj_depth = (y_adjust>0) and (getdepth(lp) + y_adjust) or 0
+      local oh, od = offset_to_hd(-y_adjust)
+      local lh, ld = getheight(lp), getdepth(lp)
+      local node_ht, node_dp = lh + oh, ld + od
+      local adj_ht, adj_dp = lh - y_adjust, ld + y_adjust
       if y_adjust~=0 then setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust) end
       lp = node_next(lp)
       local lx=lp
@@ -377,13 +379,13 @@ function calc_np_aux_glyph_common(lp, acc_flag)
                -- 欧文文字
                last_glyph = lx; set_attr(lx, attr_icflag, PROCESSED); Np.last = lx
                y_adjust = get_attr(lx,attr_ablshift) or 0
-               if y_adjust==0 then
-                  node_depth = max(getdepth(lx), node_depth)
-               else  
-                  local d = getdepth(lx); local _, od = offset_to_hd(-y_adjust)
-                  node_depth = max(d + od, node_depth)
-                  adj_depth = (y_adjust>0) and max(d + y_adjust, adj_depth) or adj_depth
-                  if y_adjust~=0 then setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust) end
+               if y_adjust~=0 then
+                  -- if y_adjust==0, no need to update node_*, adj_*
+                  oh, od = offset_to_hd(-y_adjust)
+                  lh, ld = getheight(lx), getdepth(lx)
+                  node_ht, node_dp = max(lh + oh, node_ht), max(ld + od, node_dp)
+                  adj_ht, adj_dp = max(lh - y_adjust, adj_ht), max(ld + y_adjust, adj_dp)
+                  setfield(lx, 'yoffset', getfield(lx, 'yoffset') - y_adjust)
                end
                lx = node_next(lx)
             elseif lid==id_kern then
@@ -415,9 +417,9 @@ function calc_np_aux_glyph_common(lp, acc_flag)
       end
       lp=lx
       local r
-      if adj_depth>node_depth then
-            r = node_new(id_rule,3,first_glyph)
-            setwhd(r, 0, 0, adj_depth); setdir(r, tex_dir)
+      if adj_dp>node_dp or adj_ht>node_ht then
+            r = node_new(id_rule,0,first_glyph)
+            setwhd(r, 65536, adj_ht, adj_dp); setdir(r, tex_dir)
             set_attr(r, attr_icflag, PROCESSED)
       end
       if last_glyph then

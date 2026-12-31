@@ -45,7 +45,6 @@ local node_insert_after = node.direct.insert_after
 local round = tex.round
 local node_new = luatexja.dnode_new
 local offset_to_hd = luatexja.offset_to_hd
-local offset_to_d = luatexja.offset_to_d
 
 local id_glyph  = node.id 'glyph'
 local id_kern   = node.id 'kern'
@@ -349,17 +348,20 @@ do
    local function ashift_disc_inner(field)
       local head = getfield(disc, field)
       if not head then return end
-      local y_adjust, node_depth, adj_depth = 0, 0, 0
+      local y_adjust, node_ht, adj_ht, node_dp, adj_dp = 0, 0, 0, 0, 0
       for lp in traverse_glyph(head) do
          y_adjust = get_attr(lp,attr_ablshift) or 0
-         local ld = getdepth(lp)
-         node_depth = max(ld + offset_to_d(-y_adjust), node_depth)
-         adj_depth = (y_adjust>0) and max(ld + y_adjust, adj_depth) or adj_depth
-         setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust)
+         if y_adjust~=0 then 
+            local lh, ld = getheight(lp), getdepth(lp)
+            local oh, od = offset_to_hd(-y_adjust)
+            node_ht = max(lh + oh, node_ht); node_dp = max(ld + od, node_dp)
+            adj_dp = max(ld + y_adjust, adj_dp); adj_ht = max(lh - y_adjust, adj_ht)
+            setfield(lp, 'yoffset', getfield(lp, 'yoffset') - y_adjust)
+        end
       end
-      if adj_depth>node_depth then
-         local r = node_new(id_rule,rule_subtype, head)
-         setwhd(r, 0, 0, adj_depth); setdir(r, tex_dir)
+      if adj_dp>node_dp or adj_ht>node_ht then
+         local r = node_new(id_rule,3, head)
+         setwhd(r, 0, adj_ht, adj_dp); setdir(r, tex_dir)
          set_attr(r, attr_icflag, PROCESSED)
          if field=='post' then
             node_insert_after(head, head, r)
