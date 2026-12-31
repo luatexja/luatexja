@@ -508,6 +508,15 @@
   \directlua{luatexja.ext_get_parameter_binary('#1', \ltj@safe@num@or{nil}{#2})}%
 }
 
+% \ltj@@get@direction
+\newluafunction\ltj@@get@direction@inner
+\directlua{
+  local t = lua.get_functions_table()
+  local get_direction, texwrite = luatexja.unary_pars.direction, tex.write
+  t[\the\ltj@@get@direction@inner] = function() texwrite(get_direction()) end
+}
+\luadef\ltj@@get@direction\ltj@@get@direction@inner
+
 %%%%%%%% \ltjalchar<number>, \ltjjachar<number>
 \let\ltj@@origchar=\char
 \newluafunction\ltj@alljachar@inner
