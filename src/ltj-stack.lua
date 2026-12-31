@@ -17,7 +17,7 @@ local node_new = node.new
 local id_whatsit = node.id 'whatsit'
 local sid_user = node.subtype 'user_defined'
 local STCK = luatexja.userid_table.STCK
-local fastcopy = table.fastcopy
+local setmetatable = setmetatable
 local setcount, getcount = tex.setcount, tex.getcount
 local scan_int, scan_keyword = token.scan_int, token.scan_keyword
 local getnest = tex.getnest
@@ -28,6 +28,14 @@ ltjs.hmode = 0 -- dummy
 local charprop_stack_table={}
 ltjs.charprop_stack_table = charprop_stack_table
 charprop_stack_table[0]={}
+
+local function new_stack_table(parent)
+   return setmetatable({}, { __index = function(t, k)
+      local v = parent[k]
+      if v==nil then v = false end
+      t[k] = v; return v
+   end })
+end
 
 local function get_stack_level()
    local i = getcount(cnt_stack)
@@ -41,7 +49,7 @@ local function get_stack_level()
       for k,v in pairs(charprop_stack_table) do -- clear the stack above i
          if k>=i then charprop_stack_table[k]=nil end
       end
-      charprop_stack_table[i] = fastcopy(charprop_stack_table[i-1])
+      charprop_stack_table[i] = new_stack_table(charprop_stack_table[i-1])
       setcount(cnt_stack, i)
       if gd~=0 then tex.globaldefs = gd end
       if getnest().mode == -ltjs.hmode then -- rest. hmode のみ
@@ -96,18 +104,10 @@ function ltjs.set_stack_skip(m,sp)
   local i = get_stack_level()
   if not sp then return end
   local w,st,sh,sto,sho = getglue(sp)
-  if charprop_stack_table[i][m] then
-     local c = charprop_stack_table[i][m]
-     c[1], c[2], c[3], c[4], c[5] = w, st, sh, sto, sho
-  else
-     charprop_stack_table[i][m] = { w,st,sh,sto,sho }
-  end
+  local c = { w,st,sh,sto,sho }
+  charprop_stack_table[i][m] = c
   if luatexja.isglobal=='global' then
-     for j,v in pairs(charprop_stack_table) do
-        if not v[m] then v[m] = { true,true,true,true,true } end
-        local c = v[m]
-        c[1], c[2], c[3], c[4], c[5] = w, st, sh, sto, sho
-     end
+     for j,v in pairs(charprop_stack_table) do v[m] = c end
   end
 end
 
