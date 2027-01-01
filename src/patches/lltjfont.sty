@@ -554,19 +554,111 @@
       \baselineskip\f@linespread\baselineskip
       \normalbaselineskip\baselineskip
       \adjustbaseline
-      \setbox\ystrutbox\hbox{\ltj@@orig@yoko
-          \vrule\@width\z@
-                \@height.7\baselineskip \@depth.3\baselineskip}%
-      \setbox\dstrutbox\hbox{\ltj@@orig@dtou
-          \vrule\@width\z@
-                \@height.7\baselineskip \@depth.3\baselineskip}%
-      \setbox\tstrutbox\hbox{\ltj@@orig@tate
-          \vrule\@width\z@
-                \@height.5\baselineskip \@depth.5\baselineskip}%
-      \setbox\zstrutbox\hbox{\ltj@@orig@utod
-          \vrule\@width\z@
-                \@height.7\baselineskip \@depth.3\baselineskip}%
+      \ltj@@make@strutboxes
      \let\size@update\relax}}
+
+\def\ltj@@make@strutboxes@tex{%
+  \setbox\ystrutbox\hbox{\ltj@@orig@yoko
+      \vrule\@width\z@
+            \@height.7\baselineskip \@depth.3\baselineskip}%
+  \setbox\dstrutbox\hbox{\ltj@@orig@dtou
+      \vrule\@width\z@
+            \@height.7\baselineskip \@depth.3\baselineskip}%
+  \setbox\tstrutbox\hbox{\ltj@@orig@tate
+      \vrule\@width\z@
+            \@height.5\baselineskip \@depth.5\baselineskip}%
+  \setbox\zstrutbox\hbox{\ltj@@orig@utod
+      \vrule\@width\z@
+            \@height.7\baselineskip \@depth.3\baselineskip}}
+\begingroup
+\ifltj@everyhook@avail
+  \toks@\expandafter{\csname eh@prehbox\expandafter\endcsname
+    \expandafter\the\csname eh@privatehbox\expandafter\endcsname\csname eh@posthbox\endcsname}%
+  \def\ltj@temp{\ltj@@box@dirhook\aftergroup\ltj@@reset@badness\eh@hookseparator}%
+  \directlua{luatexja.everyhbox_default
+    = { tex.gettoks(0), 'eh@privatehbox', token.get_macro('ltj@temp') }}%
+\else
+  \toks@{\ltj@@box@dirhook\aftergroup\ltj@@reset@badness\the\ltj@@i@everyhbox}%
+  \directlua{luatexja.everyhbox_default = { tex.gettoks(0), 'ltj@@i@everyhbox' }}%
+\fi
+\endgroup
+
+\newluafunction\ltj@@make@strutboxes@inner
+\directlua{
+  local dnode = node.direct
+  local node_new, setfield, set_attr = dnode.new, dnode.setfield, dnode.set_attribute
+  local setattributelist, setdir = dnode.setattributelist, dnode.setdir
+  local setnext, setwhd, to_node = dnode.setnext, dnode.setwhd, dnode.tonode
+  local hpack, setsubtype = dnode.hpack, dnode.setsubtype
+  local id_hlist, id_rule, id_whatsit = node.id 'hlist', node.id 'rule', node.id 'whatsit'
+  local sid_user = node.subtype 'user_defined'
+  local DIR = luatexja.userid_table.DIR
+  local attr_icflag = luatexbase.attributes['ltj@icflag']
+  local attr_dir = luatexbase.attributes['ltj@dir']
+  local PBF = luatexja.icflag_table.PROCESSED_BEGIN_FLAG
+  local PROCESSED = luatexja.icflag_table.PROCESSED
+  local ensure_tex_attr = luatexja.base.ensure_tex_attr
+  local setbox, getglue, max = tex.setbox, tex.getglue, math.max
+  local id_glue, node_free = node.id 'glue', dnode.free
+  local dt = luatexja.dir_table
+  local function frac(x, f)
+    if x<0 then return -((-x*f)//65536) else return (x*f)//65536 end
+  end
+  local function make(box, dir, ht, dp)
+    local w = node_new(id_whatsit, sid_user)
+    setattributelist(w, nil)
+    set_attr(w, attr_dir, dir); set_attr(w, attr_icflag, PBF + PROCESSED)
+    setfield(w, 'user_id', DIR); setfield(w, 'type', 110)
+    local r = node_new(id_rule, 0)
+    setfield(r, 'dir', 'TLT')
+    set_attr(r, attr_icflag, PBF); set_attr(r, attr_dir, 0)
+    setwhd(r, 0, ht, dp); setnext(w, r)
+    local b = hpack(w)
+    setsubtype(b, 2); setdir(b, 'TLT')
+    set_attr(b, attr_icflag, 0); set_attr(b, attr_dir, 0)
+    setbox(box, to_node(b))
+  end
+  local ybox, dbox, tbox, zbox
+    = \the\ystrutbox, \the\dstrutbox, \the\tstrutbox, \the\zstrutbox
+  local gettoks, sprint, cat_lp = tex.gettoks, tex.sprint, luatexbase.catcodetables['latex-package']
+  local callback_descriptions = luatexbase.callback_descriptions
+  local eh_outer_default, eh_inner, eh_pre_default = table.unpack(luatexja.everyhbox_default)
+  local get_macro, texget = token.get_macro, tex.get
+  local known_hpack = {
+    ['ltj.otf'] = true, ['ltj.main'] = true, ['ltj.adjust_icflag'] = true,
+    ['ltj.create_dir_whatsit'] = true, ['ltj.ruby'] = true, ['ltj.set_stack_level'] = true,
+    ['luaotfload.node_processor'] = true, ['luaotfload.color_handler'] = true,
+    ['luaotfload.harf.finalize_hlist'] = true, ['tagpdf.rewrite-softhyphen'] = true,
+  }
+  local hpack_callbacks = { 'hpack_filter', 'pre_shaping_filter', 'post_shaping_filter' }
+  local function no_foreign_hook()
+    if texget('everyhbox') \noexpand~= eh_outer_default or gettoks(eh_inner) \noexpand~= '' then return false end
+    if eh_pre_default and (get_macro('eh@prehbox') \noexpand~= eh_pre_default
+       or get_macro('eh@posthbox') \noexpand~= '') then return false end
+    for j = 1, 3 do
+      local t = callback_descriptions(hpack_callbacks[j])
+      for i = 1, \string#t do
+        if not known_hpack[t[i]] then return false end
+      end
+    end
+    return true
+  end
+  (lua.get_functions_table())[\the\ltj@@make@strutboxes@inner] = function()
+    if not no_foreign_hook() then
+      return sprint(cat_lp, '\string\\ltj@@make@strutboxes@tex')
+    end
+    local bs = getglue('baselineskip')
+    local TEMP = node_new(id_glue)
+    local h7, d3, h5 = frac(bs, 45875), frac(bs, 19661), frac(bs, 32768)
+    make(ybox, dt.dir_yoko, h7, d3)
+    make(dbox, dt.dir_dtou, h7, d3)
+    make(tbox, dt.dir_tate, h5, h5)
+    make(zbox, dt.dir_utod, h7, d3)
+    node_free(TEMP)
+    ensure_tex_attr(attr_icflag, 0)
+  end
+}
+\protected\luadef\ltj@@make@strutboxes\ltj@@make@strutboxes@inner
 
 \newluafunction\ltj@@adjust@baseline@inner
 \begingroup\catcode`\~=12
